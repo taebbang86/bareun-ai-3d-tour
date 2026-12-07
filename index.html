@@ -830,7 +830,7 @@ const TABLES=[];
   for(let x=4.8;x<18.8;x+=0.5){const b=new THREE.Mesh(new THREE.SphereGeometry(rnd(0.22,0.34),7,6),lam(pick([0x8a7a4a,0x9c8a52,0x6f8a4a])));b.position.set(x,0.95,14.3+rnd(-0.1,0.2));b.scale.y=0.8;scene.add(b);}
   bx(4.3,18.9,0,0.8,13.7,15,lam(0x7a6a55));
   // 동쪽 끝 화단, 멀리 보이는 건물과 파라솔
-  col(18.9,20.4,Z,12.2);for(let z=Z+0.4;z<12;z+=0.8){const b=new THREE.Mesh(new THREE.ConeGeometry(0.35,1.3,7),lam(0x4f7a4a));b.position.set(19.7,0.62,z);scene.add(b);}
+  col(18.9,20.4,Z,12.2);
   bx(-6,16,4,8,20,30,lam(0xe3c93c));for(let x=-5;x<16;x+=3.4)cyl(0.3,4,mWhite,x,2,21);bx(-6,16,0,4,26,30,lam(0x77706d));
   for(let x=-5;x<15.5;x+=2.6){bx(x,x+2.4,4.05,7.95,19.98,20,lam(0xd9bf34));}
   const par=grp(7.2,0,15.6);cyl(0.04,3.2,mDark,0,1.6,0,par);const pc=new THREE.Mesh(new THREE.ConeGeometry(0.32,1.9,10),lam(0xf2b01e));pc.position.y=2.4;par.add(pc);
