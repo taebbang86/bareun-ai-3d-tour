@@ -488,7 +488,9 @@ function books(p,x0,x1,y,z,cols_,hmin,hmax,lean){let x=x0;while(x<x1-0.012){cons
   const ck=grp(3.88,2.0,0.225);cyl(0.2,0.03,mBlack,0,0,0,ck,32).rotation.x=Math.PI/2;cyl(0.18,0.032,bas(0xffffff),0,0,0.001,ck,32).rotation.x=Math.PI/2;
   for(let i=0;i<12;i++){const a=i/12*6.283;cb(0.008,0.03,0.002,mBlack,Math.sin(a)*0.155,Math.cos(a)*0.155,0.018,ck).rotation.z=-a;}
   const hh=grp(0,0,0.019,ck),mh=grp(0,0,0.02,ck);cb(0.012,0.09,0.002,mBlack,0,0.045,0,hh);cb(0.008,0.14,0.002,mBlack,0,0.07,0,mh);
-  ups.push(()=>{const d=new Date();mh.rotation.z=-(d.getMinutes()+d.getSeconds()/60)/60*6.283;hh.rotation.z=-((d.getHours()%12)+d.getMinutes()/60)/12*6.283;});
+  const sh_=grp(0,0,0.021,ck);cb(0.004,0.16,0.002,bas(0xe53935),0,0.065,0,sh_);cyl(0.012,0.004,bas(0xe53935),0,0,0.001,sh_,12).rotation.x=Math.PI/2;
+  ups.push(()=>{const d=new Date(),sc=d.getSeconds()+d.getMilliseconds()/1000;sh_.rotation.z=-sc/60*6.283;mh.rotation.z=-(d.getMinutes()+sc/60)/60*6.283;hh.rotation.z=-((d.getHours()%12)+d.getMinutes()/60)/12*6.283;});
+  reg(ck,{id:'aclock',name:'아날로그 시계',zone:'AI꿈터',mp:new THREE.Vector3(3.88,2.28,0.3),desc:'아날로그 데이터를 설명하는 수업 자료입니다. 바늘은 멈추지 않고 이어서 움직여, 시각과 시각 사이의 값도 끊김 없이 나타냅니다. 맞은편 남쪽 벽의 디지털시계와 견주어 보세요. 디지털시계는 같은 시간을 숫자로 끊어서 나타냅니다. 누르면 지금 바늘이 가리키는 값을 읽어 줍니다.',act(){const d=new Date(),sc=d.getSeconds()+d.getMilliseconds()/1000;bubble(new THREE.Vector3(3.88,1.72,0.4),'초바늘은 지금 '+sc.toFixed(2)+'초: 값이 이어져요',2.6);tone(660,0,0.25,'sine',0.05);}});
 })();
 
 /* =========================================================
@@ -587,8 +589,9 @@ const TABLES=[];
    ========================================================= */
 (function(){
   // 디지털시계
-  const dc=document.createElement('canvas');dc.width=256;dc.height=80;const dt_=new THREE.CanvasTexture(dc);cb(0.46,0.16,0.03,mBlack,8.24,2.66,CZ-0.02);plane(0.42,0.13,new THREE.MeshBasicMaterial({map:dt_}),'N',8.24,2.66,CZ-0.036);
-  let lastMin=-1;ups.push(()=>{const d=new Date();if(d.getMinutes()===lastMin)return;lastMin=d.getMinutes();const g=dc.getContext('2d');g.fillStyle='#0a0a0a';g.fillRect(0,0,256,80);g.fillStyle='#ffd9a0';g.font='900 62px monospace';g.textAlign='center';g.textBaseline='middle';g.fillText(String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0'),128,44);dt_.needsUpdate=true;});
+  const dc=document.createElement('canvas');dc.width=256;dc.height=80;const dt_=new THREE.CanvasTexture(dc);const dbox=cb(0.46,0.16,0.03,mBlack,8.24,2.66,CZ-0.02);plane(0.42,0.13,new THREE.MeshBasicMaterial({map:dt_}),'N',8.24,2.66,CZ-0.036);
+  let lastMin=-1;ups.push(()=>{const d=new Date();if(d.getSeconds()===lastMin)return;lastMin=d.getSeconds();const g=dc.getContext('2d');g.fillStyle='#0a0a0a';g.fillRect(0,0,256,80);g.fillStyle='#ffd9a0';g.font='900 46px monospace';g.textAlign='center';g.textBaseline='middle';g.fillText(String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')+':'+String(d.getSeconds()).padStart(2,'0'),128,43);dt_.needsUpdate=true;});
+  reg(dbox,{id:'dclock',name:'디지털시계',zone:'AI꿈터',mp:new THREE.Vector3(8.24,2.5,CZ-0.1),desc:'디지털 데이터를 설명하는 수업 자료입니다. 시간을 숫자로 나타내고, 값이 1초씩 끊어져 바뀝니다. 컴퓨터와 AI가 다루는 데이터도 이렇게 숫자로 끊어 나타낸 디지털 데이터입니다. 맞은편 앞문 옆 기둥의 아날로그 시계와 견주어 보세요. 누르면 지금 표시된 값을 읽어 줍니다.',act(){const d=new Date();bubble(new THREE.Vector3(8.24,2.38,CZ-0.3),'지금 '+d.getSeconds()+'초: 다음 값은 '+((d.getSeconds()+1)%60)+'초, 사이 값은 없어요',2.6);tone(880,0,0.06,'square',0.05);tone(880,0.5,0.06,'square',0.05);}});
   // 공기청정기
   const ap=grp(4.86,0,6.98);const rib=ctex(64,64,(g,w,h)=>{g.fillStyle='#565b62';g.fillRect(0,0,w,h);g.fillStyle='#8f959c';for(let i=0;i<w;i+=8)g.fillRect(i,0,4,h);},true);rib.repeat.set(5,1);
   cb(0.4,1.05,0.4,new THREE.MeshLambertMaterial({map:rib}),0,0.545,0,ap);cb(0.42,0.03,0.42,mBlack,0,1.08,0,ap);cyl(0.15,0.03,lam(0x4a2a22),0,1.1,0,ap,24);cb(0.4,0.02,0.4,mBlack,0,0.01,0,ap);
