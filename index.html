@@ -445,7 +445,7 @@ function books(p,x0,x1,y,z,cols_,hmin,hmax,lean){let x=x0;while(x<x1-0.012){cons
   const bk=bx(6.02,7.56,0.88,1.17,0.1,0.32,new THREE.MeshBasicMaterial({visible:false}));
   reg(bk,{id:'books',name:'AI 도서 선반',zone:'AI꿈터',mp:new THREE.Vector3(6.8,1.05,0.5),desc:'초등학생이 쉽고 재미있게 읽을 수 있는 AI, 과학, 융합(STEAM) 도서를 학년군별로 골라 두었습니다. 수업 중 궁금한 점이 생기면 바로 꺼내 읽습니다.'});
   // 마샬 스피커
-  const ms=grp(5.6,0.88,0.22);cb(0.4,0.26,0.2,lam(0xe9e2cf),0,0.14,0,ms);cb(0.36,0.2,0.006,lam(0xcfc6a8),0,0.14,0.101,ms);lab('Marshall',0.2,0.05,'S',0,0.15,0.106,{color:'#b08a3a',weight:'italic 700'},ms);cb(0.2,0.012,0.05,lam(0xb08a3a),0,0.275,0,ms);
+  const ms=grp(11.72,0.575,2.08);ms.rotation.y=-Math.PI/2;cb(0.4,0.26,0.2,lam(0xe9e2cf),0,0.14,0,ms);cb(0.36,0.2,0.006,lam(0xcfc6a8),0,0.14,0.101,ms);lab('Marshall',0.2,0.05,'S',0,0.15,0.106,{color:'#b08a3a',weight:'italic 700'},ms);cb(0.2,0.012,0.05,lam(0xb08a3a),0,0.275,0,ms);
   let playing=false;reg(ms,{id:'marshall',name:'블루투스 스피커',zone:'AI꿈터',desc:'음악 감상, AI 작곡 수업, 발표 배경 음악에 쓰는 고출력 블루투스 스피커입니다. 누르면 짧은 멜로디가 나옵니다.',act(){if(playing)return;playing=true;ensureAudio();[523,659,784,1047,784,659,523,784].forEach((f,i)=>{tone(f,i*0.22,0.3,'triangle',0.1);tone(f/2,i*0.22,0.3,'sine',0.06);});const b=bubble(wpos(ms,0.5),'♪ ♫ ♪',1.9);anim(1.9,k=>{ms.scale.setScalar(1+Math.sin(k*40)*0.02);},()=>{ms.scale.setScalar(1);playing=false;});}});
   // 로엘 이동식 앰프와 무선 마이크
   const am=grp(8.0,0.88,0.2);cb(0.28,0.26,0.2,lam(0x17181b),0,0.13,0,am);cyl(0.085,0.01,lam(0x2c2e33),0,0.11,0.101,am).rotation.x=Math.PI/2;lab('ROEL',0.09,0.035,'S',0,0.22,0.103,{bg:'#111',color:'#e7c23a'},am);cb(0.2,0.03,0.04,lam(0x17181b),0,0.29,0,am);
