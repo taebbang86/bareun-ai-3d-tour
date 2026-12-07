@@ -1172,7 +1172,7 @@ window.addEventListener('resize',resize);resize();
 // 표시 점
 const markTex=ctex(64,64,(g)=>{g.clearRect(0,0,64,64);g.fillStyle='rgba(31,111,214,.28)';g.beginPath();g.arc(32,32,30,0,7);g.fill();g.fillStyle='#fff';g.beginPath();g.arc(32,32,17,0,7);g.fill();g.fillStyle='#1f6fd6';g.beginPath();g.arc(32,32,11,0,7);g.fill();});
 const markers=[];let showMarks=true;
-function buildMarkers(){scene.updateMatrixWorld(true);items.forEach(it=>{if(it.nomark)return;let p=it.mp;if(!p){const b=new THREE.Box3().setFromObject(it.obj);p=new THREE.Vector3((b.min.x+b.max.x)/2,b.max.y+0.14,(b.min.z+b.max.z)/2);}const s=new THREE.Sprite(new THREE.SpriteMaterial({map:markTex,transparent:true,depthWrite:false}));s.position.copy(p);s.scale.set(0.11,0.11,1);s.raycast=()=>{};s.userData.ph=Math.random()*6;scene.add(s);markers.push(s);it.marker=s;});}
+function buildMarkers(){scene.updateMatrixWorld(true);items.forEach(it=>{if(it.nomark)return;let p=it.mp;if(!p&&/^k_/.test(it.id)){const b=new THREE.Box3().setFromObject(it.obj),cx=(b.min.x+b.max.x)/2;p=new THREE.Vector3(cx<14.6?b.max.x+0.16:b.min.x-0.16,(b.min.y+b.max.y)/2,(b.min.z+b.max.z)/2);}if(!p){const b=new THREE.Box3().setFromObject(it.obj);p=new THREE.Vector3((b.min.x+b.max.x)/2,b.max.y+0.14,(b.min.z+b.max.z)/2);}const s=new THREE.Sprite(new THREE.SpriteMaterial({map:markTex,transparent:true,depthWrite:false}));s.position.copy(p);s.scale.set(0.11,0.11,1);s.raycast=()=>{};s.userData.ph=Math.random()*6;scene.add(s);markers.push(s);it.marker=s;});}
 
 // 체험 목록
 const doneSet={};let total=0;
@@ -1218,7 +1218,9 @@ function openPad(cnv,tex,title,colors,bg,lw){padOpen=true;$('padT').textContent=
 // 누르기 판정
 const ray=new THREE.Raycaster();const ndc=new THREE.Vector2();
 function findIt(o){while(o){if(o.userData&&o.userData.it)return o.userData.it;o=o.parent;}return null;}
-function pickAt(cx,cy){ndc.set(cx/window.innerWidth*2-1,-(cy/window.innerHeight)*2+1);ray.setFromCamera(ndc,camera);ray.far=40;const hs=ray.intersectObjects(scene.children,true);
+const _mv=new THREE.Vector3(),_md=new THREE.Vector3();
+function pickMarker(cx,cy){if(focus||!showMarks)return null;let best=null,bd=1e9;const W=window.innerWidth,H=window.innerHeight,f=H/(2*Math.tan(camera.fov*Math.PI/360));for(const it of items){const s=it.marker;if(!s||!s.visible)continue;const dist=camera.position.distanceTo(s.position);if(dist>6.5||dist<0.15)continue;_mv.copy(s.position).project(camera);if(_mv.z>1||_mv.z<-1)continue;const d=Math.hypot((_mv.x+1)/2*W-cx,(1-_mv.y)/2*H-cy),R=Math.max(15,Math.min(40,0.075/dist*f));if(d<=R&&d<bd){best={it,dist};bd=d;}}if(!best)return null;const s=best.it.marker;_md.copy(s.position).sub(camera.position).normalize();ray.set(camera.position,_md);ray.far=best.dist-0.12;const hs=ray.intersectObjects(scene.children,true);for(let i=0;i<hs.length;i++){const o=hs[i].object;if(o.userData.pass||o.visible===false||o.isSprite)continue;let vis=true,p=o.parent;while(p){if(p.visible===false){vis=false;break;}p=p.parent;}if(!vis)continue;const m=o.material;if(m&&(m.visible===false||(m.transparent&&m.opacity<0.9)))continue;const fi=findIt(o);if(fi&&fi.id===best.it.id)break;return null;}return{it:best.it,hit:{point:s.position.clone(),distance:best.dist,object:best.it.obj}};}
+function pickAt(cx,cy){const pm=pickMarker(cx,cy);if(pm)return pm;ndc.set(cx/window.innerWidth*2-1,-(cy/window.innerHeight)*2+1);ray.setFromCamera(ndc,camera);ray.far=40;const hs=ray.intersectObjects(scene.children,true);
   for(let i=0;i<hs.length;i++){const o=hs[i].object;if(o.userData.pass||o.visible===false)continue;let vis=true,p=o.parent;while(p){if(p.visible===false){vis=false;break;}p=p.parent;}if(!vis)continue;return{it:findIt(o),hit:hs[i]};}return null;}
 function clickAt(cx,cy){ensureAudio();const r=pickAt(cx,cy);if(!r||!r.it){if(panelMode)closePanel();return;}if(r.hit.distance>6.5){toast('조금 더 가까이 가서 눌러 보세요');return;}const it=r.it;if(it.desc)showCard(it.name,it.desc,it.img,it.imgWide);if(it.act)it.act(r.hit);else beep();done(it.id);}
 
@@ -1279,7 +1281,7 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(0.05,(now-lastT
   mapT+=dt;if(mapT>0.1){mapT=0;drawMap();}
   renderer.render(scene,camera);}
 markers.forEach(m=>m.visible=false);window.addEventListener('keydown',e=>{if(intro&&(e.code==='Enter'||e.code==='NumpadEnter'))$('enter').click();});requestAnimationFrame(loop);
-window.__aidream={P,teleport,items,clickAt,scene,camera,done};
+window.__aidream={P,teleport,items,clickAt,pickAt,scene,camera,done};
 })();
 </script>
 </body>
