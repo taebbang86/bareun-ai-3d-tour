@@ -117,6 +117,32 @@ body.intro .ui{visibility:hidden}
 #course button.x{background:transparent;color:#fff;padding:4px 8px;opacity:.75}
 @media (max-width:640px){#course{top:auto;bottom:14px;font-size:13px}}
 @media (max-width:640px) and (pointer:coarse){#course{bottom:auto;top:134px}#toast{top:180px}}
+@media (max-width:640px) and (min-height:481px) and (pointer:coarse){#card{max-height:158px;overflow-y:auto;overscroll-behavior:contain;padding-bottom:10px}#card button{position:sticky;float:right;top:0;right:auto;margin:-4px -36px 0 6px}#card span{font-size:13.5px;line-height:1.55}}
+
+/* 디자인 정돈: 색(남색 #16304a, 파랑 #1f6fd6, 노랑 #f6c945), 그림자, 모서리 통일 */
+.pill{background:rgba(255,255,255,.92);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 1px 2px rgba(22,48,74,.12),0 6px 18px rgba(22,48,74,.16);color:#16304a;transition:transform .12s ease,background .15s ease,box-shadow .15s ease}
+.pill:active{transform:scale(.96)}
+.pill.on{background:#16304a;color:#fff}
+.pill.loc{background:linear-gradient(135deg,#2f80e6,#1f6fd6);color:#fff}
+@media (hover:hover){.pill:not(.loc):not(.on):hover{background:#fff;box-shadow:0 2px 4px rgba(22,48,74,.14),0 10px 24px rgba(22,48,74,.2)}.pill.on:hover{background:#1f4263}}
+button:focus-visible{outline:3px solid #f6c945;outline-offset:2px}
+#card{border-radius:18px;border-top:4px solid #f6c945;box-shadow:0 2px 6px rgba(22,48,74,.12),0 16px 40px rgba(22,48,74,.28);animation:cardIn .22s ease-out}
+#card b{color:#16304a;font-size:16.5px;letter-spacing:-.2px}
+#card span{color:#2b3645}
+#cardZ{display:inline-block;font-style:normal;font-size:11.5px;font-weight:800;color:#1f6fd6;background:#e8f1fd;border-radius:999px;padding:2px 9px;margin-bottom:6px}
+#card button{background:#eef2f7;color:#16304a}
+@keyframes cardIn{from{opacity:0;margin-bottom:-10px}to{opacity:1;margin-bottom:0}}
+#toast{background:rgba(22,48,74,.95);border-radius:16px;padding:9px 18px;box-shadow:0 6px 18px rgba(0,0,0,.22);animation:fadeIn .18s ease-out}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+#tip{background:rgba(22,48,74,.95);border-radius:999px;padding:6px 12px}
+#map{border-radius:14px;border:2px solid rgba(255,255,255,.95);box-shadow:0 1px 2px rgba(22,48,74,.12),0 8px 22px rgba(22,48,74,.2)}
+#panel{border-radius:18px;border-top:4px solid #f6c945;box-shadow:0 2px 6px rgba(22,48,74,.12),0 16px 40px rgba(22,48,74,.28)}
+#panel button.go{border-radius:12px;color:#16304a;transition:background .15s ease}
+@media (hover:hover){#panel button.go:hover{background:#e8f1fd}}
+#course{box-shadow:0 1px 2px rgba(22,48,74,.2),0 8px 22px rgba(22,48,74,.28)}
+#course .pr{display:inline-flex;gap:3px;align-items:center;margin-right:2px}#course .pr u{display:block;width:10px;height:4px;border-radius:2px;background:rgba(255,255,255,.3)}#course .pr u.d{background:#f6c945}#course .pr u.c{width:20px;background:#5aa2ff}
+@media (max-width:420px){#course .pr{display:none}}
+@media (min-width:641px){#card b{font-size:18px}#card span{font-size:15px;line-height:1.6}}
 </style>
 </head>
 <body class="intro">
@@ -134,7 +160,7 @@ body.intro .ui{visibility:hidden}
 <canvas id="map" class="ui" width="210" height="170"></canvas>
 <div id="tip" class="ui"></div>
 <div id="toast" class="ui"></div>
-<div id="card" class="ui"><button id="cardX">✕</button><img id="cardI" alt="교구 사진"><b id="cardT"></b><span id="cardD"></span></div>
+<div id="card" class="ui"><button id="cardX">✕</button><img id="cardI" alt="교구 사진"><i id="cardZ"></i><b id="cardT"></b><span id="cardD"></span></div>
 <div id="joy" class="ui"><i id="joyK"></i></div>
 <button id="back" class="ui pill">돌아가기</button>
 <div id="pad"><h3 id="padT"></h3><canvas id="padcv"></canvas><div id="padbar"></div></div>
@@ -171,9 +197,9 @@ const FONT="Pretendard,'Noto Sans KR','Apple SD Gothic Neo','Malgun Gothic','Not
 const cv=$('cv');
 let renderer;try{renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});}catch(e){const m=document.querySelector('#start .intro');document.getElementById('start').classList.add('nogl');document.getElementById('veil').style.opacity=0;m.textContent='이 기기나 브라우저에서는 3D 화면을 열 수 없습니다. 크롬이나 엣지 최신 버전에서 다시 열어 주세요.';$('enter').style.display='none';return;}
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));
-const scene=new THREE.Scene();scene.background=new THREE.Color(0xbfe1f6);
+const scene=new THREE.Scene();const skyTex=cs=>{const c=document.createElement('canvas');c.width=4;c.height=256;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,256);cs.forEach((k,i)=>gr.addColorStop(i/(cs.length-1),k));g.fillStyle=gr;g.fillRect(0,0,4,256);return new THREE.CanvasTexture(c);};const skyDay=skyTex(['#7fbfee','#b4dbf5','#e6f3fb']),skyNight=skyTex(['#0e1a31','#223452','#3b4f70']);scene.background=skyDay;
 const camera=new THREE.PerspectiveCamera(70,1,0.1,110);camera.rotation.order='YXZ';
-const hemi=new THREE.HemisphereLight(0xffffff,0xd2c8b6,0.95);scene.add(hemi);
+const hemi=new THREE.HemisphereLight(0xf3f7ff,0xe0cdb4,0.95);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xffffff,0.36);sun.position.set(5,12,14);scene.add(sun);
 
 /* ---------- 도우미 ---------- */
@@ -424,7 +450,7 @@ let padOpen=null;
     [0.2,0.36].forEach((x,i)=>{const b=bx(x-0.06,x+0.06,1.38,1.5,0,0.02,mWhite);const d=plane(0.08,0.046,new THREE.MeshBasicMaterial({map:tt}),'S',x,1.455,0.022);[-0.03,0,0.03].forEach(o=>cb(0.016,0.012,0.004,lam(0xd5d9de),x+o,1.405,0.022));if(!i)reg(b,def);else b.userData.it=Object.assign({},def,{nomark:true,obj:b});d.userData.it=b.userData.it;});
     HV.units.forEach(u=>{[u.body,u.pan].forEach(o=>o.userData.it=Object.assign({},def,{nomark:true,obj:o,act(){HV.set((HV.mode+1)%3);bubble(new THREE.Vector3(u.p[0],2.45,u.p[1]),NM[HV.mode],1.8);}}));});}
   const sw=bx(0.2,0.44,1.14,1.27,0,0.02,mWhite);[0.24,0.32,0.4].forEach(x=>bx(x-0.03,x+0.03,1.16,1.25,0.02,0.026,lam(0xe9e9e4)));
-  reg(sw,{id:'light',name:'조명 스위치',zone:'AI꿈터',desc:'교실 조명을 켜고 끕니다. 조명을 끄면 간판과 전시대의 간접 조명이 더 잘 보입니다. 누르면 켜지고 꺼집니다.',act(){lightsOn=!lightsOn;hemi.intensity=lightsOn?0.95:0.3;sun.intensity=lightsOn?0.36:0.1;ledBars.forEach(b=>b.material.color.setHex(lightsOn?0xffffff:0x3a3d42));scene.background.setHex(lightsOn?0xbfe1f6:0x243654);ceilMat.color.setHex(lightsOn?0xf1f1ec:0x4b4e55);tone(lightsOn?700:400,0,0.06,'square',0.04);}});
+  reg(sw,{id:'light',name:'조명 스위치',zone:'AI꿈터',desc:'교실 조명을 켜고 끕니다. 조명을 끄면 간판과 전시대의 간접 조명이 더 잘 보입니다. 누르면 켜지고 꺼집니다.',act(){lightsOn=!lightsOn;hemi.intensity=lightsOn?0.95:0.3;sun.intensity=lightsOn?0.36:0.1;ledBars.forEach(b=>b.material.color.setHex(lightsOn?0xffffff:0x3a3d42));scene.background=lightsOn?skyDay:skyNight;ceilMat.color.setHex(lightsOn?0xf1f1ec:0x4b4e55);tone(lightsOn?700:400,0,0.06,'square',0.04);}});
   // 86형 전자칠판과 이동식 거치대
   const eb=grp(0.78,0,3.35);const scr=new THREE.Group();scr.position.y=1.5;eb.add(scr);
   cb(0.07,1.17,1.98,mBlack,0,0,0,scr);const ec=document.createElement('canvas');ec.width=1024;ec.height=576;const et=new THREE.CanvasTexture(ec);et.anisotropy=4;
@@ -581,9 +607,12 @@ function openBooks(focusKey){bkP.innerHTML='';const box=document.createElement('
   const mic=cyl(0.016,0.2,mBlack,-0.24,0.016,0.03,am);mic.rotation.z=Math.PI/2;
   reg(am,{id:'amp',name:'이동식 앰프와 무선 마이크',zone:'AI꿈터',desc:'발표와 야외 수업에 들고 나가는 이동식 블루투스 앰프와 무선 마이크입니다. 폴딩도어를 열고 AI놀이터에서 발표할 때 씁니다. 누르면 마이크 시험을 합니다.',act(){ensureAudio();tone(180,0,0.12,'sine',0.14);tone(180,0.25,0.12,'sine',0.14);tone(1200,0.5,0.25,'sine',0.03);bubble(wpos(am,0.5),'아아, 마이크 시험 중',2);}});
   // 학생 작품 1: 운동량 측정기
-  const e1=grp(7.25,1.2,0.2);const bd=label('움직여야 산다!\n운동량 측정기',0.4,0.28,{bg:'#fff',color:'#1b4fa8',border:'#1b4fa8',pw:512,fs:0.2});bd.position.set(0,0.16,0);bd.rotation.x=-0.3;e1.add(bd);
+  const e1=grp(7.25,1.2,0.2);const bd=label('움직여야 산다!\n운동량 측정기',0.4,0.28,{bg:'#fff',color:'#1b4fa8',border:'#1b4fa8',pw:512,fs:0.2});bd.position.set(0,0.33,-0.05);bd.rotation.x=-0.2;e1.add(bd);
   const ring=new THREE.Mesh(new THREE.TorusGeometry(0.035,0.008,8,20),bas(0xe53935));ring.position.set(-0.1,0.14,0.05);ring.rotation.x=-0.3;e1.add(ring);cb(0.05,0.04,0.006,mBlack,0,0.13,0.05,e1);
   const fan=grp(0.12,0.16,0.07,e1);cb(0.1,0.012,0.004,lam(0xf2c230),0,0,0,fan);cb(0.012,0.1,0.004,lam(0xf2c230),0,0,0,fan);
+  cb(0.48,0.014,0.24,lam(0xffe9a8),0,0.007,0.04,e1);{const lt=ctex(64,64,(g,w,h)=>{g.fillStyle='#111';g.fillRect(0,0,w,h);g.fillStyle='#ff3b30';[[1,0],[3,0],[0,1],[1,1],[2,1],[3,1],[4,1],[0,2],[1,2],[2,2],[3,2],[4,2],[1,3],[2,3],[3,3],[2,4]].forEach(p=>{g.beginPath();g.arc(8+p[0]*12,8+p[1]*12,4,0,7);g.fill();});});const lp=plane(0.036,0.03,new THREE.MeshBasicMaterial({map:lt}),'S',0,0.13,0.0535,e1);lp.userData.pass=true;}
+  {const fr=new THREE.Mesh(new THREE.TorusGeometry(0.062,0.006,8,24),lam(0x78909c));fr.position.set(0.12,0.16,0.07);e1.add(fr);cyl(0.012,0.012,lam(0x455a64),0.12,0.16,0.074,e1,12).rotation.x=Math.PI/2;cb(0.012,0.1,0.012,lam(0x78909c),0.12,0.06,0.07,e1);cb(0.13,0.022,0.035,lam(0x1e88e5),-0.1,0.026,0.11,e1);cb(0.04,0.026,0.04,lam(0x263238),-0.1,0.03,0.11,e1);}
+  e1.scale.setScalar(0.82);
   let ex=0,exRun=false;reg(e1,{id:'work1',name:'학생 작품: 운동량 측정기',zone:'AI꿈터',desc:'마이크로비트의 가속도 센서로 몸의 움직임을 셉니다. 운동량이 적으면 빨간 불, 충분하면 초록 불이 켜지고 선풍기가 돌아갑니다. 누르면 운동을 시작합니다.',act(){if(exRun)return;exRun=true;ex=0;const p=wpos(e1,0.5);anim(3,k=>{ex=Math.floor(k*30);ring.material.color.setHSL(k*0.33,0.9,0.5);},()=>{bubble(p,'운동량 30회, 목표 달성!',2.4);tone(784,0,0.12);tone(1047,0.13,0.2);anim(2.6,k=>{fan.rotation.z+=0.5;},()=>{exRun=false;ring.material.color.setHex(0xe53935);});});}});
   // 학생 작품 2: 인공지능 잔반량 측정기
   const e2=grp(8.05,1.2,0.22);const w2=cb(0.5,0.42,0.012,mWhite,0,0.2,-0.06,e2);w2.rotation.x=-0.25;[-0.25,0.25].forEach(x=>{const s=cb(0.012,0.4,0.24,mWhite,x,0.19,0.02,e2);});cb(0.5,0.012,0.3,mWhite,0,0.006,0.04,e2);
@@ -592,13 +621,17 @@ function openBooks(focusKey){bkP.innerHTML='';const box=document.createElement('
   const pc=plane(0.22,0.14,new THREE.MeshBasicMaterial({map:pic}),'S',0.03,0.2,-0.035,e2);pc.rotation.x=-0.25;cb(0.04,0.03,0.04,mBlack,-0.12,0.42,-0.1,e2);
   const arr=grp(0.03,0.1,0.02,e2);cb(0.02,0.09,0.006,lam(0xf2c230),0,0.045,0,arr);arr.rotation.z=0.5;
   const tray=cb(0.2,0.012,0.14,mSteel,0,0.02,0.12,e2);const food=[];for(let i=0;i<6;i++)food.push(cb(0.03,0.02,0.03,lam(pick([0xd98a3d,0x7cb342,0xf5f0e0])),rnd(-0.07,0.07),0.035,0.12+rnd(-0.04,0.04),e2));
+  {const ga=ctex(256,128,(g,w,h)=>{g.clearRect(0,0,w,h);g.fillStyle='#fff';g.fillRect(0,0,w,h);const cs=['#e53935','#fb8c00','#fdd835','#7cb342','#2e9e4f'];cs.forEach((c,i)=>{g.beginPath();g.moveTo(128,120);g.arc(128,120,110,Math.PI+i*Math.PI/5,Math.PI+(i+1)*Math.PI/5);g.closePath();g.fillStyle=c;g.fill();});g.beginPath();g.arc(128,120,52,Math.PI,0);g.closePath();g.fillStyle='#fff';g.fill();});const gp=plane(0.2,0.1,new THREE.MeshBasicMaterial({map:ga}),'S',0.03,0.135,-0.012,e2);gp.rotation.x=-0.25;gp.userData.pass=true;cyl(0.006,0.34,mSteel,-0.2,0.18,0.14,e2,8);const ch=cb(0.07,0.035,0.05,mBlack,-0.165,0.35,0.14,e2);cyl(0.012,0.012,lam(0x64b5f6),-0.14,0.33,0.14,e2,12);cb(0.004,0.014,0.14,lam(0x9aa3ad),0.02,0.03,0.12,e2);cb(0.1,0.014,0.004,lam(0x9aa3ad),-0.03,0.03,0.12,e2);}
+  e2.scale.setScalar(0.72);
   let left=true;reg(e2,{id:'work2',name:'학생 작품: 인공지능 잔반량 측정기',zone:'AI꿈터',desc:'카메라가 식판 사진을 보고 남긴 음식이 많은지 적은지 판단합니다. 결과에 따라 화살표가 움직입니다. 누를 때마다 식판이 바뀝니다.',act(){left=!left;food.forEach((f,i)=>f.visible=left||i<1);const a=arr.rotation.z,b=left?-0.5:0.5;anim(0.5,k=>arr.rotation.z=a+(b-a)*ease(k));bubble(wpos(e2,0.6),left?'잔반 많음: 더 노력해요':'잔반 거의 없음: 참 잘했어요',2.4);tone(left?330:880,0,0.2);}});
   // 학생 작품 3: 이미지 인식 인공지능 분리수거 장치
-  const e3=grp(8.82,1.2,0.2);const b3=cb(0.5,0.8,0.012,mWhite,0,0.4,-0.08,e3);b3.rotation.x=-0.12;cb(0.56,0.012,0.26,mWhite,0,0.006,0.03,e3);
+  const e3=grp(8.82,1.2,0.2);const b3=cb(0.5,0.8,0.012,lam(0xdfeafb),0,0.4,-0.08,e3);b3.rotation.x=-0.12;cb(0.56,0.012,0.26,mWhite,0,0.006,0.03,e3);
   [-0.28,-0.093,0.093,0.28].forEach(x=>cb(0.01,0.3,0.24,mWhite,x,0.15,0.03,e3));
-  lab('이미지 인식\n인공지능\n분리수거 장치',0.16,0.13,'S',-0.15,0.7,-0.115,{bg:'#eef3ff',color:'#1b3f8a',border:'#1b3f8a',fs:0.26},e3);
+  lab('이미지 인식\n인공지능\n분리수거 장치',0.2,0.16,'S',-0.13,0.68,-0.085,{bg:'#ffffff',color:'#1b3f8a',border:'#1b3f8a',fs:0.26},e3).rotation.x=-0.12;
   const binL=[['플라스틱','#1e88e5'],['유리','#e57ba6'],['캔','#26a69a']].map((b,i)=>{const m=lab(b[0],0.12,0.1,'S',-0.186+i*0.186,0.36,-0.075,{bg:'#fff',color:b[1],border:b[1],fs:0.3},e3);return m;});
   cb(0.05,0.035,0.05,mBlack,0.03,0.83,-0.12,e3);
+  [[0x1e88e5,-0.186,'플라스틱','#1e88e5'],[0xe57ba6,0,'유리','#e57ba6'],[0x26a69a,0.186,'캔','#26a69a']].forEach(b=>{lab(b[2],0.15,0.08,'S',b[1],0.1,0.1575,{bg:b[3],color:'#fff',fs:0.42},e3);cb(0.168,0.2,0.012,lam(b[0]),b[1],0.1,0.15,e3);cb(0.168,0.012,0.22,lam(b[0]),b[1],0.018,0.04,e3);});{const fn2=cb(0.26,0.014,0.12,lam(0xfdd835),0.02,0.5,-0.03,e3);fn2.rotation.x=0.5;cyl(0.014,0.012,lam(0x64b5f6),0.03,0.83,-0.09,e3,12).rotation.x=Math.PI/2;}
+  e3.scale.setScalar(0.58);
   const it3=cb(0.05,0.09,0.05,lam(0xe53935),0,0.7,0,e3);it3.visible=false;let busy3=false;
   reg(e3,{id:'work3',name:'학생 작품: 이미지 인식 분리수거 장치',zone:'AI꿈터',desc:'카메라에 물건을 비추면 AI가 플라스틱, 유리, 캔을 구별해서 알맞은 칸으로 보냅니다. 학생들이 직접 사진을 모아 학습시킨 모델을 씁니다. 누르면 물건을 하나 넣습니다.',act(){if(busy3)return;busy3=true;const k=Math.floor(Math.random()*3);it3.material.color.setHex([0x9fd8ff,0x8bd17c,0xe53935][k]);it3.visible=true;it3.position.set(0,0.7,0);const nm=['플라스틱','유리','캔'][k];
     bubble(wpos(e3,1.0),'인식 중...',0.9);tone(600,0,0.08);setTimeout(()=>{bubble(wpos(e3,1.0),'인식 결과: '+nm+' ('+(92+Math.floor(Math.random()*7))+'%)',2.2);tone(880,0,0.1);tone(1175,0.12,0.15);const tx=-0.186+k*0.186;anim(0.9,q=>{it3.position.x=tx*ease(q);it3.position.y=0.7-0.62*q*q;},()=>{setTimeout(()=>{it3.visible=false;busy3=false;},700);});},900);}});
@@ -1129,7 +1162,7 @@ const keys={};let joy={x:0,y:0};
 const TP=[['복도 입구',2.3,-2.3,Math.PI,'복도'],['전면 교수 공간',4.0,3.7,Math.PI/2,'AI꿈터'],['모둠 탐구존',6.2,3.8,-Math.PI/2,'AI꿈터'],['후면 전시 공간',10.8,3.9,-Math.PI/2,'AI꿈터'],['준비실',13.65,6.2,0,'준비실'],['야외 AI놀이터',9.5,10.2,Math.PI,'AI놀이터']];
 function teleport(i){const t=TP[i];P.x=t[1];P.z=t[2];P.yaw=t[3];P.pitch=-0.03;P.sit=null;clearFocus();closePanel();hideCard();toast(t[0]+'에 도착했어요');}
 const CRS=[['eboard','전자칠판 블록 코딩',[2.6,3.35,Math.PI/2]],['baduk','AI 바둑 로봇과 오목',[10.9,5.13,-Math.PI/2]],['dust','야외 날씨 데이터 전광판',[15.9,9.4,0]]];let crsI=0;const crsEl=document.createElement('div');crsEl.id='course';crsEl.className='ui';document.body.appendChild(crsEl);
-function crsDraw(){crsEl.innerHTML='';if(crsI>=CRS.length){const b=document.createElement('b');b.textContent='추천 코스 완주! 이제 자유롭게 둘러보세요';crsEl.appendChild(b);setTimeout(()=>{crsEl.style.display='none';},5000);return;}const c=CRS[crsI];const s=document.createElement('span');s.innerHTML='추천 코스 <b>'+(crsI+1)+'/'+CRS.length+'</b> '+c[1];crsEl.appendChild(s);const g=document.createElement('button');g.textContent='가기';g.onclick=()=>{P.x=c[2][0];P.z=c[2][1];P.yaw=c[2][2];P.pitch=-0.03;P.sit=null;clearFocus();closePanel();hideCard();if(welcome)welcome=false;toast(c[1]+': 파란 점을 눌러 보세요');};crsEl.appendChild(g);const x=document.createElement('button');x.className='x';x.textContent='✕';x.setAttribute('aria-label','추천 코스 닫기');x.onclick=()=>{crsEl.style.display='none';};crsEl.appendChild(x);}
+function crsDraw(){crsEl.innerHTML='';if(crsI>=CRS.length){const b=document.createElement('b');b.textContent='추천 코스 완주! 이제 자유롭게 둘러보세요';crsEl.appendChild(b);setTimeout(()=>{crsEl.style.display='none';},5000);return;}const c=CRS[crsI];{const pr=document.createElement('i');pr.className='pr';for(let k=0;k<CRS.length;k++){const d=document.createElement('u');d.className=k<crsI?'d':(k===crsI?'c':'');pr.appendChild(d);}crsEl.appendChild(pr);}const s=document.createElement('span');s.innerHTML='추천 코스 <b>'+(crsI+1)+'/'+CRS.length+'</b> '+c[1];crsEl.appendChild(s);const g=document.createElement('button');g.textContent='가기';g.onclick=()=>{P.x=c[2][0];P.z=c[2][1];P.yaw=c[2][2];P.pitch=-0.03;P.sit=null;clearFocus();closePanel();hideCard();if(welcome)welcome=false;toast(c[1]+': 파란 점을 눌러 보세요');};crsEl.appendChild(g);const x=document.createElement('button');x.className='x';x.textContent='✕';x.setAttribute('aria-label','추천 코스 닫기');x.onclick=()=>{crsEl.style.display='none';};crsEl.appendChild(x);}
 function crsDone(id){if(crsI<CRS.length&&CRS[crsI][0]===id){crsI++;crsDraw();if(crsI<CRS.length)toast('좋아요! 다음은 '+CRS[crsI][1]);tone(784,0,0.08);tone(1047,0.09,0.14);}}
 function zoneOf(x,z){if(z<-0.1)return'복도';if(z<CZ+0.1)return x<CX+0.1?'AI꿈터':'준비실';return'AI놀이터';}
 function blocked(x,z){const r=0.22;for(let i=0;i<cols.length;i++){const c=cols[i];if(x>c.x0-r&&x<c.x1+r&&z>c.z0-r&&z<c.z1+r){if(!c.cond||c.cond())return true;}}return false;}
@@ -1150,7 +1183,7 @@ function updCnt(){$('cnt').textContent=Object.keys(doneSet).length+'/'+total;}
 
 // 카드, 알림, 패널
 let welcome=false;
-function showCard(t,d,im,wide){welcome=false;{const ci=$('cardI');ci.className=wide?'wide':'';if(im){ci.src=im;ci.style.display='block';}else{ci.style.display='none';ci.removeAttribute('src');}}$('cardT').textContent=t;$('cardD').textContent=d;$('card').style.display='block';}
+function showCard(t,d,im,wide){welcome=false;{const ci=$('cardI');ci.className=wide?'wide':'';if(im){ci.src=im;ci.style.display='block';}else{ci.style.display='none';ci.removeAttribute('src');}}{const zi=items.find(i=>i.name===t);$('cardZ').textContent=zi&&zi.zone?zi.zone:'안내';}$('cardT').textContent=t;$('cardD').textContent=d;const _c=$('card');_c.style.display='none';void _c.offsetWidth;_c.style.display='block';_c.scrollTop=0;}
 function hideCard(){$('card').style.display='none';}
 $('cardX').onclick=hideCard;
 let toastT=null;function toast(s){const e=$('toast');e.textContent=s;e.style.display='block';clearTimeout(toastT);toastT=setTimeout(()=>e.style.display='none',1800);}
@@ -1191,13 +1224,13 @@ function clickAt(cx,cy){ensureAudio();const r=pickAt(cx,cy);if(!r||!r.it){if(pan
 
 let drag=null,lastHover=0;
 function groundAt(cx,cy){ndc.set(cx/window.innerWidth*2-1,-(cy/window.innerHeight)*2+1);ray.setFromCamera(ndc,camera);const d=ray.ray.direction,o=ray.ray.origin;if(d.y>-0.02)return null;const t=-o.y/d.y;if(t>30)return null;return{x:o.x+d.x*t,z:o.z+d.z*t};}
-cv.addEventListener('pointerdown',e=>{ensureAudio();drag={id:e.pointerId,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,mv:false};if(!focus&&!intro){const r=pickAt(e.clientX,e.clientY);if(r&&r.it&&r.it.dragMove&&r.hit.distance<=7){const gp=groundAt(e.clientX,e.clientY),p0=r.it.dragPos();drag.it=r.it;drag.off=gp?{x:p0.x-gp.x,z:p0.z-gp.z}:{x:0,z:0};}}try{cv.setPointerCapture(e.pointerId);}catch(_){}});
-cv.addEventListener('pointermove',e=>{if(drag&&drag.id===e.pointerId){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;if(Math.abs(e.clientX-drag.sx)+Math.abs(e.clientY-drag.sy)>7)drag.mv=true;if(drag.mv&&drag.it){const gp=groundAt(e.clientX,e.clientY);if(gp){drag.it.dragMove(gp.x+drag.off.x,gp.z+drag.off.z);if(!drag.rolled){drag.rolled=true;tone(160,0,0.25,'sawtooth',0.015);}}return;}if(drag.mv&&!focus){const k=e.pointerType==='touch'?0.0052:0.0042;P.yaw-=dx*k;P.pitch=Math.max(-1.2,Math.min(1.2,P.pitch-dy*k));}return;}
+cv.addEventListener('pointerdown',e=>{ensureAudio();drag={id:e.pointerId,x:e.clientX,y:e.clientY,sx:e.clientX,sy:e.clientY,mv:false};if(!focus&&!intro){const r=pickAt(e.clientX,e.clientY);if(r&&r.it&&r.it.dragMove&&r.hit.distance<=7){const p0=r.it.dragPos(),f=new THREE.Vector3();camera.getWorldDirection(f);f.y=0;if(f.lengthSq()<1e-6)f.set(0,0,-1);f.normalize();drag.it=r.it;drag.p0={x:p0.x,z:p0.z};drag.f={x:f.x,z:f.z};drag.k=Math.max(0.8,Math.min(7,r.hit.distance))*2*Math.tan(camera.fov*Math.PI/360)/window.innerHeight;}}try{cv.setPointerCapture(e.pointerId);}catch(_){}});
+cv.addEventListener('pointermove',e=>{if(drag&&drag.id===e.pointerId){const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;if(Math.abs(e.clientX-drag.sx)+Math.abs(e.clientY-drag.sy)>(e.pointerType==='touch'?14:7))drag.mv=true;if(drag.mv&&drag.it){const mx=(e.clientX-drag.sx)*drag.k,my=-(e.clientY-drag.sy)*drag.k*1.7,nx=drag.p0.x-drag.f.z*mx+drag.f.x*my,nz=drag.p0.z+drag.f.x*mx+drag.f.z*my;if(isFinite(nx)&&isFinite(nz)){drag.it.dragMove(nx,nz);if(!drag.rolled){drag.rolled=true;tone(160,0,0.25,'sawtooth',0.015);}}return;}if(drag.mv&&!focus){const k=e.pointerType==='touch'?0.0052:0.0042;P.yaw-=dx*k;P.pitch=Math.max(-1.2,Math.min(1.2,P.pitch-dy*k));}return;}
   if(e.pointerType==='mouse'){const n=performance.now();if(n-lastHover<90)return;lastHover=n;const r=pickAt(e.clientX,e.clientY);const tip=$('tip');if(r&&r.it&&r.hit.distance<=6.5){tip.textContent=r.it.name;tip.style.display=focus?'none':'block';tip.style.left=Math.min(window.innerWidth-180,e.clientX+14)+'px';tip.style.top=(e.clientY+16)+'px';cv.classList.add('act');}else{tip.style.display='none';cv.classList.remove('act');}}});
 function endDrag(e){if(drag&&drag.id===e.pointerId){const d=drag;drag=null;if(!d.mv&&e.type==='pointerup')clickAt(e.clientX,e.clientY);}}
 cv.addEventListener('pointerup',endDrag);cv.addEventListener('pointercancel',endDrag);
 cv.addEventListener('contextmenu',e=>e.preventDefault());
-window.addEventListener('keydown',e=>{if(padOpen)return;keys[e.code]=true;if(e.code.startsWith('Arrow')||e.code==='Space')e.preventDefault();if(e.code==='Escape'){clearFocus();hideCard();closePanel();}});
+window.addEventListener('keydown',e=>{if(padOpen){if(e.code==='Escape'){const b=$('padbar').lastChild;if(b&&b.click)b.click();}return;}keys[e.code]=true;if(e.code.startsWith('Arrow')||e.code==='Space')e.preventDefault();if(e.code==='Escape'){clearFocus();hideCard();closePanel();const _b=document.getElementById('bookp');if(_b)_b.style.display='none';}});
 window.addEventListener('keyup',e=>{keys[e.code]=false;});
 window.addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
 // 조이스틱
@@ -1206,6 +1239,8 @@ window.addEventListener('blur',()=>{for(const k in keys)keys[k]=false;});
   function mv(e){if(e.pointerId!==id)return;let dx=e.clientX-cx,dy=e.clientY-cy;const d=Math.hypot(dx,dy),m=44;if(d>m){dx*=m/d;dy*=m/d;}k.style.transform='translate('+dx+'px,'+dy+'px)';joy.x=dx/m;joy.y=dy/m;}
   j.addEventListener('pointermove',mv);const up=e=>{if(e.pointerId!==id)return;id=null;joy.x=joy.y=0;k.style.transform='';};j.addEventListener('pointerup',up);j.addEventListener('pointercancel',up);})();
 
+// 가구 접지 그림자(모둠 책상 아래)
+{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d'),gr=g.createRadialGradient(64,64,10,64,64,64);gr.addColorStop(0,'rgba(40,28,12,.55)');gr.addColorStop(0.6,'rgba(40,28,12,.28)');gr.addColorStop(1,'rgba(40,28,12,0)');g.fillStyle=gr;g.fillRect(0,0,128,128);const sm=new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,opacity:0.5,depthWrite:false});TABLES.forEach(t=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(2.3,2.3),sm);m.rotation.x=-Math.PI/2;m.position.set(t.x,0.007,t.z);m.userData.pass=true;m.renderOrder=1;scene.add(m);});}
 // 미니맵
 const mapC=$('map'),mg=mapC.getContext('2d');
 function drawMap(){const s=9.6,ox=22,oz=34;const X=x=>229-(ox+(x+2)*s*0.92),Z=z=>161-(oz+z*s*0.92);mg.clearRect(0,0,210,170);
