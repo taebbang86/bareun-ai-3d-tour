@@ -512,6 +512,19 @@ let focus=null;
   const cx0=X-0.6;bx(cx0,X,0.08,0.82,2.4,5.65,mOak);bx(cx0+0.02,X,0,0.08,2.42,5.63,mWhite);bx(cx0-0.015,X,0.82,0.855,2.38,5.67,mWhite);
   [2.4,2.96,3.52,4.08,4.62,4.66,5.16].forEach(z=>bx(cx0-0.004,cx0,0.08,0.82,z,z+0.006,mOakD));bx(cx0-0.006,cx0,0,0.855,4.62,4.66,mWhite);
   col(cx0-0.05,X,1.85,5.68);
+  // 떡갈고무나무 화분(후면 왼쪽)
+  (function(){const g=grp(11.9,0,0.66);const po=new THREE.MeshPhongMaterial({color:0xe8641b,shininess:90,specular:0x664433});
+    cyl(0.165,0.36,po,0,0.18,0,g,24);for(let i=0;i<10;i++){const a=i*Math.PI/5;cyl(0.05,0.36,po,Math.cos(a)*0.158,0.18,Math.sin(a)*0.158,g,12);}
+    cyl(0.16,0.012,lam(0x1c1b1a),0,0.357,0,g,20);for(let i=0;i<16;i++){const a=rnd(0,6.28),r=rnd(0.02,0.14);const s=new THREE.Mesh(new THREE.SphereGeometry(rnd(0.012,0.02),6,5),lam(0x24221f));s.position.set(Math.cos(a)*r,0.368,Math.sin(a)*r);g.add(s);}
+    const bark=lam(0x6b5234);const tr=cyl(0.024,0.82,bark,0,0.77,0,g,10);tr.rotation.z=0.02;
+    const top=grp(0,1.16,0,g);[[0.5,0.5,0.34],[-0.45,2.4,0.3],[0.3,4.2,0.28],[0,0,0.36]].forEach(b=>{const br=grp(0,0,0,top);br.rotation.y=b[1];const s=cyl(0.011,b[2],bark,0,b[2]/2,0,br,6);br.rotation.z=b[0];});
+    const LG=[0x5f9a3a,0x4e8a34,0x79b04a,0x8fc25a,0x3f7a30];const leaves=[];
+    for(let i=0;i<48;i++){const t=i/47,a=i*2.4,h=-0.06+t*0.62+rnd(-0.03,0.03),r=0.06+Math.sin(Math.min(1,t*1.15)*Math.PI)*0.2+rnd(-0.02,0.03);
+      const pv=grp(Math.cos(a)*r*0.45,h,Math.sin(a)*r*0.45,top);pv.rotation.y=-a;const sz=rnd(0.85,1.25)*(t>0.8?1.15:1);
+      const lf=new THREE.Mesh(new THREE.SphereGeometry(0.1,10,8),lam(pick(LG)));lf.scale.set(1.3*sz,0.1,1.0*sz);lf.position.set(0.12*sz,0,0);pv.add(lf);
+      const vn=cb(0.2*sz,0.003,0.006,lam(0xc9dc8a),0.12*sz,0.008,0,pv);pv.rotation.z=rnd(-0.1,0.7)*(t>0.85?1.4:1);pv.userData.z0=pv.rotation.z;leaves.push(pv);}
+    col(11.68,12.14,0.44,0.88);let sw=0;ups.push((dt,t)=>{if(sw>0){sw-=dt;leaves.forEach((p,i)=>p.rotation.z=p.userData.z0+Math.sin(t*9+i)*0.07*Math.min(1,sw));}});
+    reg(g,{id:'plant',name:'떡갈고무나무',zone:'AI꿈터',mp:new THREE.Vector3(11.75,1.0,0.66),desc:'후면 전시 공간 왼쪽에 둔 떡갈고무나무입니다. 바이올린을 닮은 큰 잎이 특징이고, 물결 모양의 주황색 화분에 심었습니다. 누르면 잎이 살랑거립니다.',act(){sw=1.6;for(let i=0;i<4;i++)tone(rnd(1400,2200),i*0.07,0.06,'sine',0.015);}});})();
   // 원목 스툴
   const stl=grp(11.72,0,2.08);cb(0.28,0.03,0.5,lam(0x6b4027),0,0.56,0,stl);cb(0.24,0.02,0.44,lam(0xd9b98a),0,0.2,0,stl);[[-0.11,-0.2],[0.11,-0.2],[-0.11,0.2],[0.11,0.2]].forEach(p=>cb(0.03,0.56,0.03,lam(0x6b4027),p[0],0.28,p[1],stl));
   // 블록 조립판과 블록 상자
