@@ -116,7 +116,7 @@ body.intro .ui{visibility:hidden}
 #course button{border:0;border-radius:999px;background:#f6c945;color:#16304a;font-weight:800;font-size:13.5px;font-family:inherit;padding:6px 14px;cursor:pointer}
 #course button.x{background:transparent;color:#fff;padding:4px 8px;opacity:.75}
 @media (max-width:640px){#course{top:auto;bottom:14px;font-size:13px}}
-@media (max-width:640px) and (pointer:coarse){#course{bottom:auto;top:134px}#toast{top:180px}}
+@media (max-width:640px){#course{bottom:auto;top:134px}#toast{top:180px}}
 @media (max-width:640px) and (min-height:481px) and (pointer:coarse){#card{max-height:158px;overflow-y:auto;overscroll-behavior:contain;padding-bottom:10px}#card button{position:sticky;float:right;top:0;right:auto;margin:-4px -36px 0 6px}#card span{font-size:13.5px;line-height:1.55}}
 
 /* 디자인 정돈: 색(남색 #16304a, 파랑 #1f6fd6, 노랑 #f6c945), 그림자, 모서리 통일 */
@@ -354,7 +354,7 @@ const dPC=swingDoor(CX+0.11,6.79,'z',-1,'pc',true);col(CX,PX0,5.69,6.79,()=>dPC.
 const dPN=swingDoor(13.2,-0.1,'x',-1,'pn');col(13.2,14.1,-0.2,0,()=>dPN.o<0.6);
 // 준비실 문틀
 bx(CX-0.03,CX,0,2.2,5.6,5.69,mOak);bx(CX-0.03,CX,0,2.2,6.79,6.9,mOak);bx(CX-0.03,CX,2.1,2.62,5.6,6.9,mOak);
-ups.push(dt=>{doors.forEach(d=>{const near=Math.hypot(P.x-d.cx,P.z-d.cz)<(d.type==='slide'?2.3:1.9);if(d.hold>0)d.hold-=dt;const tg=(near||d.hold>0)?1:0;const before=d.o;d.o+=Math.sign(tg-d.o)*Math.min(Math.abs(tg-d.o),dt*1.8);
+ups.push(dt=>{doors.forEach(d=>{const near=Math.hypot(P.x-d.cx,P.z-d.cz)<(d.type==='slide'?1.75:1.9);if(d.hold>0)d.hold-=dt;const tg=(near||d.hold>0)?1:0;const before=d.o;d.o+=Math.sign(tg-d.o)*Math.min(Math.abs(tg-d.o),dt*1.8);
   if(before===0&&d.o>0&&d.type==='slide'){tone(520,0,0.12,'sine',0.04);}
   if(d.type==='slide')d.g.position.x=d.cx-ease(d.o)*(d.w-0.04);else d.g.children[0].rotation.y=d.dirSign*ease(d.o)*1.5*(d.axis==='z'?1:1);});});
 // 폴딩도어 11짝
@@ -1194,7 +1194,7 @@ function openPanel(mode){if(panelMode===mode){closePanel();return;}panelMode=mod
   if(mode==='help'){p.innerHTML='<h3>도움말</h3><p><b>컴퓨터</b><br>W A S D 또는 방향키: 이동<br>마우스를 누른 채 끌기, Q E: 둘러보기<br>Shift: 빠르게 걷기<br>기구 누르기: 작동과 설명</p><p><b>모바일</b><br>왼쪽 아래 조이스틱: 이동<br>화면 밀기: 둘러보기<br>기구 톡 누르기: 작동과 설명</p><p>자동문과 준비실 문은 가까이 가면 열립니다. 길을 잃으면 「바로 가기」를 누르세요.</p>';}
   p.style.display='block';}
 $('bGo').onclick=()=>openPanel('go');$('bList').onclick=()=>openPanel('list');$('bHelp').onclick=()=>openPanel('help');
-$('bHome').onclick=()=>{closePanel();hideCard();clearFocus();P.x=2.3;P.z=-2.3;P.yaw=Math.PI;P.pitch=-0.03;P.sit=null;fold.target=0;fold.t=0;if(window.__carolStop)window.__carolStop();setIntro(true);};
+$('bHome').onclick=()=>{if(window.__carolStop)window.__carolStop();try{location.reload();}catch(e){closePanel();hideCard();clearFocus();P.x=2.3;P.z=-2.3;P.yaw=Math.PI;P.pitch=-0.03;P.sit=null;fold.target=0;fold.t=0;setIntro(true);}};
 $('bMark').onclick=function(){showMarks=!showMarks;this.classList.toggle('on',showMarks);markers.forEach(m=>m.visible=showMarks);};
 $('bSnd').onclick=function(){soundOn=!soundOn;this.classList.toggle('on',soundOn);if(!soundOn&&window.__carolStop)window.__carolStop();};
 
