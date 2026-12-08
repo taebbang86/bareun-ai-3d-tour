@@ -246,7 +246,7 @@ function wpos(o,dy){const v=new THREE.Vector3();o.getWorldPosition(v);v.y+=dy||0
 /* ---------- 소리 ---------- */
 let AC=null,soundOn=true;
 function ensureAudio(){if(!AC){try{AC=new (window.AudioContext||window.webkitAudioContext)();}catch(e){}}if(AC&&AC.state==='suspended')AC.resume();}
-function tone(f,t0,d,type,vol){if(!AC||!soundOn)return;const o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime+t0;o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0.0001,n);g.gain.linearRampToValueAtTime(vol||0.12,n+0.02);g.gain.exponentialRampToValueAtTime(0.0008,n+d);o.connect(g);g.connect(AC.destination);o.start(n);o.stop(n+d+0.05);}
+function tone(f,t0,d,type,vol,dest){if(!AC||!soundOn)return;const o=AC.createOscillator(),g=AC.createGain(),n=AC.currentTime+t0;o.type=type||'sine';o.frequency.value=f;g.gain.setValueAtTime(0.0001,n);g.gain.linearRampToValueAtTime(vol||0.12,n+0.02);g.gain.exponentialRampToValueAtTime(0.0008,n+d);o.connect(g);g.connect(dest||AC.destination);o.start(n);o.stop(n+d+0.05);}
 const beep=()=>tone(880,0,0.09,'sine',0.07);
 
 /* ---------- 무늬 ---------- */
@@ -594,9 +594,9 @@ function openBooks(focusKey){bkP.innerHTML='';const box=document.createElement('
   const ms=grp(11.72,0.575,2.08);ms.rotation.y=-Math.PI/2;cb(0.4,0.26,0.2,lam(0xe9e2cf),0,0.14,0,ms);cb(0.36,0.2,0.006,lam(0xcfc6a8),0,0.14,0.101,ms);lab('Marshall',0.2,0.05,'S',0,0.15,0.106,{color:'#b08a3a',weight:'italic 700'},ms);cb(0.2,0.012,0.05,lam(0xb08a3a),0,0.275,0,ms);
   // 캐롤 재생: 인터넷이 되면 유튜브 영상, 안 되면 직접 연주
   window.__carolStop=()=>carolStop();
-  const ytBox=document.createElement('div');ytBox.id='ytbox';ytBox.className='ui';document.body.appendChild(ytBox);let carolOn=false,carolTimer=null;
-  function carolStop(){carolOn=false;ytBox.style.display='none';ytBox.innerHTML='';if(carolTimer){clearTimeout(carolTimer);carolTimer=null;}}
-  function carolSynth(){const N={C:523,D:587,E:659,F:698,G:784},M='E E E2 E E E2 E G C D E4 F F F F F E E E E D D E D2 G2 E E E2 E E E2 E G C D E4 F F F F F E E E G G F D C4'.split(' ');let t=0;M.forEach(m=>{const f=N[m[0]],d=(+m.slice(1)||1)*0.26;tone(f,t,d*0.92,'triangle',0.09);tone(f/2,t,d*0.92,'sine',0.045);tone(f*2,t,0.05,'sine',0.02);t+=d;});carolTimer=setTimeout(()=>{if(carolOn)carolSynth();},t*1000+600);}
+  const ytBox=document.createElement('div');ytBox.id='ytbox';ytBox.className='ui';document.body.appendChild(ytBox);let carolOn=false,carolTimer=null,carolBus=null;
+  function carolStop(){carolOn=false;if(carolBus){try{carolBus.gain.cancelScheduledValues(0);carolBus.gain.value=0;carolBus.disconnect();}catch(e){}carolBus=null;}ytBox.style.display='none';ytBox.innerHTML='';if(carolTimer){clearTimeout(carolTimer);carolTimer=null;}}
+  function carolSynth(){const N={C:523,D:587,E:659,F:698,G:784},M='E E E2 E E E2 E G C D E4 F F F F F E E E E D D E D2 G2 E E E2 E E E2 E G C D E4 F F F F F E E E G G F D C4'.split(' ');let t=0;if(AC&&!carolBus){carolBus=AC.createGain();carolBus.connect(AC.destination);}M.forEach(m=>{const f=N[m[0]],d=(+m.slice(1)||1)*0.26;tone(f,t,d*0.92,'triangle',0.09,carolBus);tone(f/2,t,d*0.92,'sine',0.045,carolBus);tone(f*2,t,0.05,'sine',0.02,carolBus);t+=d;});carolTimer=setTimeout(()=>{if(carolOn)carolSynth();},t*1000+600);}
   function carolStart(){carolOn=true;const online=location.protocol.startsWith('http')&&navigator.onLine!==false;ytBox.innerHTML='';const hd=document.createElement('div');hd.className='hd';hd.innerHTML='<b>♪ 크리스마스 캐롤</b>';const x=document.createElement('button');x.textContent='끄기';x.onclick=carolStop;hd.appendChild(x);ytBox.appendChild(hd);
     if(online){const f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/RfMFGDFrjOw?autoplay=1&loop=1&playlist=RfMFGDFrjOw&rel=0';f.allow='autoplay; encrypted-media';f.setAttribute('allowfullscreen','');f.title='Jingle Bells';ytBox.appendChild(f);const c=document.createElement('small');c.textContent='Jingle Bells · Kevin MacLeod (CC BY 4.0)';ytBox.appendChild(c);}
     else{const c=document.createElement('small');c.textContent='인터넷이 없어 직접 연주합니다: 징글벨';ytBox.appendChild(c);carolSynth();}
@@ -1196,7 +1196,7 @@ function openPanel(mode){if(panelMode===mode){closePanel();return;}panelMode=mod
 $('bGo').onclick=()=>openPanel('go');$('bList').onclick=()=>openPanel('list');$('bHelp').onclick=()=>openPanel('help');
 $('bHome').onclick=()=>{closePanel();hideCard();clearFocus();P.x=2.3;P.z=-2.3;P.yaw=Math.PI;P.pitch=-0.03;P.sit=null;fold.target=0;fold.t=0;if(window.__carolStop)window.__carolStop();setIntro(true);};
 $('bMark').onclick=function(){showMarks=!showMarks;this.classList.toggle('on',showMarks);markers.forEach(m=>m.visible=showMarks);};
-$('bSnd').onclick=function(){soundOn=!soundOn;this.classList.toggle('on',soundOn);};
+$('bSnd').onclick=function(){soundOn=!soundOn;this.classList.toggle('on',soundOn);if(!soundOn&&window.__carolStop)window.__carolStop();};
 
 // 가까이 보기(바둑)
 const camPos=new THREE.Vector3();
