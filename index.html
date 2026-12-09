@@ -1516,7 +1516,7 @@ const KMAP={lukit:'lukit',cbook:'cbook',cbook2:'cbook',cbook3:'cbook',microbit:'
 const deskShow=(function(){const el=$('deskv'),cv=$('deskvC'),g=cv.getContext('2d');g.scale(2,2);const W=26,Hh=13;
   const L=[{t:'모둠형',s:'책상 두 개를 붙여 함께 만들고 토의해요',d:[]},{t:'토의형(ㄷ자)',s:'서로 얼굴을 보며 이야기 나눠요',d:[]},{t:'발표형',s:'모두 앞을 보고 발표를 들어요',d:[]},{t:'코너 활동형',s:'네 코너를 돌며 여러 교구를 체험해요',d:[]}];
   [[62,54],[178,54],[62,112],[178,112]].forEach(p=>L[3].d.push([p[0]-7,p[1]-4,Math.PI/2],[p[0]+7,p[1]-4,Math.PI/2],[p[0],p[1]+16,0]));
-  for(let c=0;c<3;c++)for(let r=0;r<2;r++){const x=70+c*70,y=52+r*52;L[0].d.push([x-7,y+4,Math.PI/2],[x+7,y+4,Math.PI/2]);}
+  for(let r=0;r<3;r++)for(let c=0;c<2;c++){const x=78+c*84,y=44+r*38;L[0].d.push([x-7,y+4,Math.PI/2],[x+7,y+4,Math.PI/2]);}
   for(let i=0;i<4;i++){L[1].d.push([52,30+i*27,Math.PI/2]);L[1].d.push([188,30+i*27,Math.PI/2]);L[1].d.push([79+i*27.5,126,0]);}
   for(let r=0;r<4;r++)for(let c=0;c<3;c++)L[2].d.push([76+c*44,40+r*28,0]);
   let cur=-1,from=null,t0=0,raf=0,hideT=0;
