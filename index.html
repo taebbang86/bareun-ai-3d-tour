@@ -886,11 +886,23 @@ const TABLES=[];
       const cab=cyl(0.005,1,lam(0xf4f4f1),-0.036,0.4,0,g,6);cab.visible=false;const led=cb(0.012,0.004,0.012,bas(0x3a3d42),0.066,0.011,0.062,g);
       const setP=py=>{plug.position.y=py;cab.position.y=(py+0.03+0.705)/2;cab.scale.y=Math.max(0.01,0.705-py-0.03);};
       let open=false,busy=false;const hit=cb(0.3,0.1,0.3,new THREE.MeshBasicMaterial({visible:false}),0,0.05,0,g);
-      const def={id:'outlet',name:'바닥 콘센트함',zone:'AI꿈터',mp:new THREE.Vector3(ox,0.2,oz),desc:'모둠 자리 바닥에 묻어 둔 콘센트입니다. 누르면 뚜껑이 열리고 플러그를 꽂습니다.',act(){if(busy)return;busy=true;open=!open;
+      const def={id:'outlet',name:'바닥 콘센트함',zone:'AI꿈터',mp:new THREE.Vector3(ox,0.2,oz),desc:'모둠 자리와 전자칠판, 교사용 책상 아래 바닥에 묻어 둔 콘센트입니다. 누르면 뚜껑이 열리고 플러그를 꽂습니다.',act(){if(busy)return;busy=true;open=!open;
         if(open){tone(300,0,0.08,'square',0.04);anim(0.5,k=>lid.rotation.z=1.75*ease(k),()=>{plug.visible=cab.visible=true;setP(0.24);anim(0.6,k=>setP(0.24-(0.24-0.014)*ease(k)),()=>{led.material.color.setHex(0x69f0ae);tone(880,0,0.06,'square',0.04);tone(1175,0.07,0.1,'square',0.04);bubble(new THREE.Vector3(ox,0.5,oz),'플러그 연결: 전원 켜짐',1.8);busy=false;});});}
         else{led.material.color.setHex(0x3a3d42);anim(0.45,k=>setP(0.014+(0.24-0.014)*ease(k)),()=>{plug.visible=cab.visible=false;anim(0.45,k=>lid.rotation.z=1.75*(1-ease(k)),()=>{tone(220,0,0.08,'square',0.04);busy=false;});});}}};
       if(ci===0&&ri===0)reg(hit,def);else{def.nomark=true;def.obj=hit;hit.userData.it=def;}}
   }));
+  // 전자칠판 아래와 교사용 책상 아래의 바닥 콘센트함
+  [[0.42,3.35,0.5],[2.32,4.25,0.705],[2.32,5.95,0.705]].forEach(o=>{const ox=o[0],oz=o[1],TOP=o[2],g=grp(ox,0,oz);cb(0.2,0.006,0.2,lam(0x8d9399),0,0.003,0,g);cb(0.16,0.004,0.16,lam(0x1c1e22),0,0.0065,0,g);
+      [-0.036,0.036].forEach(dx=>{cyl(0.026,0.006,mWhite,dx,0.01,0,g,18);[-0.008,0.008].forEach(d=>cyl(0.004,0.007,lam(0x1c1e22),dx+d,0.0105,0,g,8));});
+      const lid=grp(-0.08,0.009,0,g);cb(0.16,0.008,0.16,lam(0xb4bac1),0.08,0,0,lid);cb(0.05,0.003,0.02,lam(0x8d9399),0.13,0.005,0,lid);
+      const plug=grp(-0.036,0.24,0,g);cyl(0.021,0.03,lam(0xf4f4f1),0,0.015,0,plug,14);[-0.008,0.008].forEach(d=>cyl(0.003,0.014,mSteel,d,-0.006,0,plug,6));plug.visible=false;
+      const cab=cyl(0.005,1,lam(0xf4f4f1),-0.036,0.4,0,g,6);cab.visible=false;const led=cb(0.012,0.004,0.012,bas(0x3a3d42),0.066,0.011,0.062,g);
+      const setP=py=>{plug.position.y=py;cab.position.y=(py+0.03+TOP)/2;cab.scale.y=Math.max(0.01,TOP-py-0.03);};
+      let open=false,busy=false;const hit=cb(0.3,0.1,0.3,new THREE.MeshBasicMaterial({visible:false}),0,0.05,0,g);
+      const def={id:'outlet',name:'바닥 콘센트함',zone:'AI꿈터',mp:new THREE.Vector3(ox,0.2,oz),desc:'모둠 자리와 전자칠판, 교사용 책상 아래 바닥에 묻어 둔 콘센트입니다. 누르면 뚜껑이 열리고 플러그를 꽂습니다.',act(){if(busy)return;busy=true;open=!open;
+        if(open){tone(300,0,0.08,'square',0.04);anim(0.5,k=>lid.rotation.z=1.75*ease(k),()=>{plug.visible=cab.visible=true;setP(0.24);anim(0.6,k=>setP(0.24-(0.24-0.014)*ease(k)),()=>{led.material.color.setHex(0x69f0ae);tone(880,0,0.06,'square',0.04);tone(1175,0.07,0.1,'square',0.04);bubble(new THREE.Vector3(ox,0.5,oz),'플러그 연결: 전원 켜짐',1.8);busy=false;});});}
+        else{led.material.color.setHex(0x3a3d42);anim(0.45,k=>setP(0.014+(0.24-0.014)*ease(k)),()=>{plug.visible=cab.visible=false;anim(0.45,k=>lid.rotation.z=1.75*(1-ease(k)),()=>{tone(220,0,0.08,'square',0.04);busy=false;});});}}};
+      reg(hit,def);});
 })();
 
 /* =========================================================
