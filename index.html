@@ -237,11 +237,17 @@ function ctex(w,h,draw,rep){const c=document.createElement('canvas');c.width=w;c
 const ROT={S:0,N:Math.PI,E:Math.PI/2,W:-Math.PI/2};
 function face(m,dir,x,y,z){m.position.set(x,y,z);m.rotation.y=ROT[dir];return m;}
 function plane(w,h,mat,dir,x,y,z,p){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mat);face(m,dir,x,y,z);(p||scene).add(m);return m;}
+const SIGNIC={
+  weather(g,x,y,s){g.fillStyle='#f6a623';g.beginPath();g.arc(x+s*0.4,y-s*0.12,s*0.2,0,7);g.fill();g.strokeStyle='#f6a623';g.lineWidth=s*0.055;g.lineCap='round';for(let k=0;k<8;k++){const a=k*Math.PI/4;g.beginPath();g.moveTo(x+s*0.4+Math.cos(a)*s*0.27,y-s*0.12+Math.sin(a)*s*0.27);g.lineTo(x+s*0.4+Math.cos(a)*s*0.36,y-s*0.12+Math.sin(a)*s*0.36);g.stroke();}g.fillStyle='#2f8cff';g.beginPath();g.arc(x+s*0.36,y+s*0.2,s*0.17,0,7);g.arc(x+s*0.56,y+s*0.12,s*0.22,0,7);g.arc(x+s*0.76,y+s*0.22,s*0.15,0,7);g.fill();g.fillRect(x+s*0.36,y+s*0.2,s*0.4,s*0.17);},
+  pixel(g,x,y,s){const u=s*0.27,gp=s*0.035,R=[[['#f5a623',1]],[['#e53935',0.5],['#2e9e4f',1.5]],[['#7ed321',0],['#1e4fd6',1],['#2f8cff',2]]];R.forEach((row,ri)=>row.forEach(c=>{g.fillStyle=c[0];rr(g,x+s*0.08+c[1]*(u+gp),y-s*0.42+ri*(u+gp),u,u,u*0.18);g.fill();}));},
+  robot(g,x,y,s){g.strokeStyle='#2e8b2e';g.fillStyle='#2e8b2e';g.lineWidth=s*0.075;g.lineJoin='round';g.lineCap='round';rr(g,x+s*0.2,y-s*0.2,s*0.6,s*0.5,s*0.14);g.stroke();g.beginPath();g.moveTo(x+s*0.5,y-s*0.2);g.lineTo(x+s*0.5,y-s*0.33);g.stroke();g.fillStyle='#f6a623';g.beginPath();g.arc(x+s*0.5,y-s*0.4,s*0.07,0,7);g.fill();g.fillStyle='#2e8b2e';rr(g,x+s*0.08,y-s*0.04,s*0.08,s*0.2,s*0.03);g.fill();rr(g,x+s*0.84,y-s*0.04,s*0.08,s*0.2,s*0.03);g.fill();g.beginPath();g.arc(x+s*0.38,y,s*0.055,0,7);g.arc(x+s*0.62,y,s*0.055,0,7);g.fill();g.beginPath();g.arc(x+s*0.5,y+s*0.08,s*0.12,0.15*Math.PI,0.85*Math.PI);g.stroke();},
+  sprout(g,x,y,s){g.strokeStyle='#5d4037';g.lineWidth=s*0.07;g.lineCap='round';g.beginPath();g.moveTo(x+s*0.5,y+s*0.4);g.lineTo(x+s*0.5,y-s*0.02);g.stroke();g.fillStyle='#43a047';g.beginPath();g.ellipse(x+s*0.3,y-s*0.12,s*0.24,s*0.13,-0.5,0,7);g.fill();g.fillStyle='#7cb342';g.beginPath();g.ellipse(x+s*0.72,y-s*0.2,s*0.24,s*0.13,0.6,0,7);g.fill();g.fillStyle='#8d6e63';rr(g,x+s*0.22,y+s*0.32,s*0.56,s*0.12,s*0.05);g.fill();}};
 function label(text,wm,hm,o){o=o||{};const pw=o.pw||512,ph=Math.max(16,Math.round(pw*hm/wm));
   const t=ctex(pw,ph,g=>{if(o.bg){g.fillStyle=o.bg;rr(g,0,0,pw,ph,(o.r||0)*ph);g.fill();}
     if(o.border){g.strokeStyle=o.border;g.lineWidth=ph*0.05;rr(g,ph*0.03,ph*0.03,pw-ph*0.06,ph-ph*0.06,(o.r||0)*ph);g.stroke();}
     g.fillStyle=o.color||'#222';g.textAlign='center';g.textBaseline='middle';
     const L=text.split('\n');const fs=o.fs?o.fs*ph:Math.floor(ph/(L.length*1.4));g.font=(o.weight||'800')+' '+fs+'px '+FONT;
+    if(o.icon&&SIGNIC[o.icon]){const is=ph*0.82,gap=ph*0.12,tw=Math.min(g.measureText(text).width,pw*0.94-is-gap),x0=(pw-(is+gap+tw))/2;SIGNIC[o.icon](g,x0,ph/2,is);g.fillStyle=o.color||'#222';g.textAlign='left';g.fillText(text,x0+is+gap,ph/2,tw);return;}
     L.forEach((l,i)=>g.fillText(l,pw/2,ph/2+(i-(L.length-1)/2)*fs*1.22,pw*0.94));});
   return new THREE.Mesh(new THREE.PlaneGeometry(wm,hm),new THREE.MeshBasicMaterial({map:t,transparent:true}));}
 function lab(text,wm,hm,dir,x,y,z,o,p){const m=label(text,wm,hm,o);face(m,dir,x,y,z);(p||scene).add(m);return m;}
@@ -1152,7 +1158,7 @@ const KIMG=window.__KIMG={omon:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABA
     g.strokeStyle='rgba(255,255,255,.55)';g.lineWidth=3;g.setLineDash([12,10]);g.strokeRect(786,58,222,196);g.setLineDash([]);g.textAlign='center';g.fillStyle='rgba(255,255,255,.92)';g.font='800 24px '+FONT;g.fillText('AI와 함께 상상해요!',897,36);g.fillStyle='#ffe082';g.font='700 19px '+FONT;g.fillText('내 AI 로봇을 그리고',897,140);g.fillText('설명선으로 알려 주세요',897,170);g.textAlign='left';}
   const kt=new THREE.CanvasTexture(kc);kt.anisotropy=4;const kb=plane(3.4,0.9,new THREE.MeshBasicMaterial({map:kt}),'E',4.325,0.78,10.0);bx(4.3,4.32,0.29,1.27,8.26,11.74,mAlu);
   reg(kb,{id:'chalk',name:'AI 상상마당 분필 칠판',zone:'AI놀이터',mp:new THREE.Vector3(4.6,1.5,10),desc:'1~2학년이 내가 상상한 AI 로봇을 분필로 그리는 야외 칠판입니다. 누르면 직접 그릴 수 있습니다.',act(){openPad(kc,kt,'분필 칠판에 그려 보세요',['#ffffff','#ffe082','#ff8a80','#80d8ff','#b9f6ca'],'#1f5a43',9);}});
-  lab('AI 상상마당',0.95,0.24,'E',4.33,1.48,11.2,{bg:'#f6e7a6',color:'#3f8f3f',r:0.25,fs:0.52});
+  lab('AI 상상마당',0.8,0.2,'E',4.34,1.385,11.2,{bg:'#fdf0c4',color:'#2e8b2e',r:0.25,fs:0.52,icon:'robot'});
   // AI 상상마당 앞 미니 플라스틱 의자 4개
   (function(){const sh=new THREE.Shape();const w=0.14,h=0.3,r=0.1;sh.moveTo(-w,0);sh.lineTo(w,0);sh.lineTo(w,h-r);sh.quadraticCurveTo(w,h,w-r,h);sh.lineTo(-w+r,h);sh.quadraticCurveTo(-w,h,-w,h-r);sh.lineTo(-w,0);const ho=new THREE.Path();ho.absellipse(0,0.17,0.082,0.07,0,Math.PI*2,true);sh.holes.push(ho);const bg=new THREE.ExtrudeGeometry(sh,{depth:0.028,bevelEnabled:false,curveSegments:14});
     [[5.25,8.85,0x9a9ca8,0.12],[5.4,9.62,0x8fd6c2,-0.1],[5.4,10.4,0x9a9ca8,0.08],[5.25,11.15,0x8fd6c2,-0.14]].forEach(c=>{const m=lam(c[2]);const g=grp(c[0],0,c[1]);g.rotation.y=-Math.PI/2+c[3];
@@ -1163,7 +1169,7 @@ const KIMG=window.__KIMG={omon:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABA
       g.userData.it={id:'chalk',nomark:true,name:'미니 의자',desc:'AI 상상마당 분필 칠판 앞에 둔 어린이용 미니 의자입니다. 1~2학년이 앉아 친구의 그림 발표를 듣습니다. 누르면 앉아 볼 수 있고, 끌면 원하는 자리로 옮길 수 있습니다.',dragMove(x,z){g.position.x=Math.max(4.75,Math.min(18.6,x));g.position.z=Math.max(7.9,Math.min(11.9,z));},dragPos(){return g.position;},act(){P.sit={x:g.position.x,z:g.position.z,y:0.85};P.x=g.position.x+0.45;P.z=g.position.z;P.yaw=Math.PI/2;P.pitch=0;toast('이동하면 일어납니다');}};});})();
   // 우리 학교 날씨 데이터: 미세먼지 전광판과 픽셀아트 갤러리
   const FX0=15.4,FX1=16.4,fm=lam(0xe4dcc4);bx(FX0,FX0+0.05,0,2.75,Z,Z+0.14,fm);bx(FX1-0.05,FX1,0,2.75,Z,Z+0.14,fm);bx(FX0,FX1,2.7,2.75,Z,Z+0.14,fm);bx(FX0,FX1,1.6,1.64,Z,Z+0.14,fm);
-  const ZF=Z+0.05;lab('우리 학교 날씨 데이터',0.86,0.18,'S',15.9,2.56,ZF,{bg:'#f6e7a6',color:'#333',r:0.3,fs:0.44});lab('픽셀아트 갤러리',0.86,0.18,'S',15.9,1.47,ZF,{bg:'#f6e7a6',color:'#333',r:0.3,fs:0.44});
+  const ZF=Z+0.05;lab('우리 학교 날씨 데이터',0.86,0.18,'S',15.9,2.56,ZF,{bg:'#fdf0c4',color:'#222',r:0.3,fs:0.44,icon:'weather'});lab('픽셀아트 갤러리',0.86,0.18,'S',15.9,1.47,ZF,{bg:'#fdf0c4',color:'#222',r:0.3,fs:0.44,icon:'pixel'});
   const lc=document.createElement('canvas');lc.width=512;lc.height=272;const lt=new THREE.CanvasTexture(lc);cb(0.9,0.5,0.1,mBlack,15.9,2.1,Z+0.07);const lp=plane(0.86,0.46,new THREE.MeshBasicMaterial({map:lt}),'S',15.9,2.1,Z+0.122);
   const LV=[['좋음',12,'#39a7ff'],['보통',46,'#32e36a'],['나쁨',95,'#ffb020'],['매우 나쁨',160,'#ff4d4d']];let lv=1,scrI=0;
   function drawLed(){const g=lc.getContext('2d'),w=512,h=272,L=LV[lv];g.fillStyle='#07080a';g.fillRect(0,0,w,h);g.strokeStyle='#d7c6ff';g.lineWidth=4;g.strokeRect(6,6,w-12,h-12);g.textAlign='center';g.textBaseline='middle';
@@ -1205,7 +1211,7 @@ const KIMG=window.__KIMG={omon:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABA
     const hit=bx(x0,x1,0,0.9,Z+0.06,Z+0.54,new THREE.MeshBasicMaterial({visible:false}));
     const def={id:'farm',name:'AI 놀이터 정원',zone:'AI놀이터',mp:new THREE.Vector3((x0+x1)/2,1.05,Z+0.4),desc:'식물을 기르며 키와 잎 수를 날마다 기록하는 정원입니다. 누르면 물을 주고 식물이 자랍니다.',act(){f.stage=f.stage>=4?1:f.stage+1;const s=0.25+f.stage*0.25;f.plants.forEach(p=>{const a=p.scale.x;anim(0.9,k=>p.scale.setScalar(a+(s-a)*ease(k)));p.userData.fl.visible=f.stage===4;});for(let i=0;i<5;i++)tone(rnd(1200,2400),i*0.06,0.07,'sine',0.02);bubble(new THREE.Vector3(f.x,1.25,Z+0.5),f.stage===1?'새로 심었어요':'관찰 '+f.stage+'일차: 키 '+(f.stage*6)+'cm',2);}};
     if(farms.length===0)reg(hit,def);else{def.nomark=true;def.obj=hit;hit.userData.it=def;}farms.push(f);col(x0-0.05,x1+0.05,Z,Z+0.56);}
-  farm(13.25,15.2);farm(16.75,18.7);lab('AI 놀이터 정원',0.7,0.16,'S',14.2,0.25,Z+0.53,{bg:'#f6e7a6',color:'#5d4037',r:0.3,fs:0.46});
+  farm(13.25,15.2);farm(16.75,18.7);lab('AI 놀이터 정원',0.7,0.16,'S',14.2,0.25,Z+0.53,{bg:'#fdf0c4',color:'#5d4037',r:0.3,fs:0.46,icon:'sprout'});
   // 정원 화분의 마이크로비트 토양 습도 측정 프로젝트
   (function(){let first=null;const PAT={dry:'0000001010000000111010001',ok:'0101011111111110111000100'};
     [[14.75,0],[18.25,1]].forEach(c=>{const x=c[0],zf=Z+0.5;const g=grp(x,0,0);
