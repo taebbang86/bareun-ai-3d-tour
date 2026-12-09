@@ -440,7 +440,7 @@ const fold={t:0,target:0,panels:[]};
   // 간판 벽감
   const sign=ctex(512,330,(g,w,h)=>{const gr=g.createLinearGradient(0,0,0,h);gr.addColorStop(0,'#fbd7ad');gr.addColorStop(0.5,'#f6c08f');gr.addColorStop(1,'#fbdcb8');g.fillStyle=gr;g.fillRect(0,0,w,h);
     g.shadowColor='rgba(120,60,10,.45)';g.shadowBlur=10;g.shadowOffsetY=5;g.fillStyle='#fff';g.textAlign='center';g.textBaseline='middle';g.font='900 128px '+FONT;g.fillText('AI꿈터',w/2,135);
-    g.shadowBlur=6;rr(g,96,222,320,58,29);g.fill();g.shadowColor='transparent';g.fillStyle='#3a2a1c';g.font='800 34px '+FONT;g.fillText('Play. Learn. Dream',w/2,253);});
+    g.shadowBlur=6;rr(g,138,228,236,44,22);g.fill();g.shadowColor='transparent';g.fillStyle='#3a2a1c';g.font='800 25px '+FONT;g.fillText('Play. Learn. Dream',w/2,251);});
   const sp=plane(1.0,0.64,new THREE.MeshBasicMaterial({map:sign}),'N',3.44,1.45,z-0.005);bx(2.93,3.95,1.1,1.14,z-0.06,z,mOak);bx(2.93,3.95,1.76,1.8,z-0.06,z,mOak);cb(1.0,0.012,0.012,bas(0xfff1d6),3.44,1.752,z-0.03);cb(1.0,0.012,0.012,bas(0xfff1d6),3.44,1.148,z-0.03);glow(1.0,0.2,false,'N',3.44,1.756-0.1,z-0.008);glow(1.0,0.2,true,'N',3.44,1.144+0.1,z-0.008);
   reg(sp,{id:'sign_c',name:'AI꿈터 입구 간판',zone:'복도',desc:'AI꿈터는 놀며(Play) 배우고(Learn) 꿈꾸는(Dream) AI 융합 수업 공간입니다.'});
   cb(0.06,0.17,0.02,mSteel,2.91,1.36,z-0.21);cb(0.045,0.2,0.02,mDark,2.91,1.1,z-0.21);
