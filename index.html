@@ -514,42 +514,53 @@ let padOpen=null;
   const es=new THREE.Mesh(new THREE.PlaneGeometry(1.9,1.07),new THREE.MeshBasicMaterial({map:et}));es.rotation.y=Math.PI/2;es.position.x=0.037;scr.add(es);cb(0.04,0.04,0.3,mDark,0.02,0.6,0,scr);
   const st=lam(0x16181b);[ -0.35,0.35].forEach(z=>{cb(0.08,1.5,0.08,st,-0.03,0.78,z,eb);cb(0.7,0.05,0.09,st,0,0.08,z,eb);[-0.3,0.3].forEach(x=>cyl(0.035,0.04,mDark,x,0.035,z,eb).rotation.x=Math.PI/2);});cb(0.05,0.05,0.8,st,-0.03,0.5,0,eb);
   col(0.4,1.2,2.3,4.4);
-  // 전자칠판 화면: 블록 코딩 미션(화면을 직접 눌러 실습)
-  const MS=[{t:'로봇을 별까지 보내요',s:[0,3,0],g:[3,3],w:[]},{t:'벽을 피해서 가요',s:[0,3,0],g:[3,1],w:[[2,3],[2,2]]},{t:'가장 짧은 길을 찾아요',s:[0,0,0],g:[5,3],w:[[2,0],[2,1],[4,1],[4,2]]}];
-  const BL={F:['앞으로 가기','#1e88e5','↑'],L:['왼쪽으로 돌기','#8e44ad','↶'],R:['오른쪽으로 돌기','#fb8c00','↷']};
-  let eOn=false,mi=0,prog=[],rob=null,running=false,msg='',msgC='#fff',cur=-1,regs=[];
-  function resetRob(){const m=MS[mi];rob={x:m.s[0],y:m.s[1],d:m.s[2]};cur=-1;}
+  // 전자칠판 화면: 강아지와 고양이를 분류하는 기계학습 체험(사진 모으기, 학습, 테스트)
+  const TS=[['d',6],['c',6],['d',104],['c',7]];
+  const DC=['#c68642','#8d5524','#e0ac69','#f1e0c5','#5c4033','#d9a066','#a9744f','#efd9b4'],CC=['#f4a460','#9e9e9e','#3a3a3a','#fff5e1','#c9c9c9','#d2691e','#7d7d7d','#f6d7a8'];
+  let eOn=false,sD=[],sC=[],trained=false,training=false,tp=0,test=null,pred=null,tsel=-1,msg='',msgC='#fff',regs=[];
+  function pet(g,cx,cy,r,kind,v){const col=(kind==='d'?DC:CC)[v%8],dk='rgba(0,0,0,.28)';g.save();g.translate(cx,cy);g.lineWidth=Math.max(1.5,r*0.06);g.strokeStyle='#3b2a1e';
+    if(kind==='d'){g.fillStyle=col;g.beginPath();g.arc(0,0,r*0.8,0,7);g.fill();if(v>=100){[-1,1].forEach(s=>{g.fillStyle=col;g.beginPath();g.moveTo(s*r*0.75,-r*0.25);g.lineTo(s*r*0.62,-r*0.98);g.lineTo(s*r*0.2,-r*0.6);g.closePath();g.fill();g.fillStyle=dk;g.fill();});g.fillStyle=col;g.beginPath();g.arc(0,0,r*0.8,0,7);g.fill();}else [-1,1].forEach(s=>{g.save();g.translate(s*r*0.78,-r*0.1);g.rotate(s*0.35);g.fillStyle=col;g.beginPath();g.ellipse(0,r*0.2,r*0.26,r*0.55,0,0,7);g.fill();g.fillStyle=dk;g.beginPath();g.ellipse(0,r*0.2,r*0.26,r*0.55,0,0,7);g.fill();g.restore();});
+      if(v%3===1){g.fillStyle=dk;g.beginPath();g.arc(-r*0.3,-r*0.25,r*0.26,0,7);g.fill();}
+      g.fillStyle='#fff8ee';g.beginPath();g.ellipse(0,r*0.3,r*0.42,r*0.32,0,0,7);g.fill();g.fillStyle='#2b1d14';g.beginPath();g.ellipse(0,r*0.14,r*0.14,r*0.1,0,0,7);g.fill();g.beginPath();g.arc(-r*0.3,-r*0.2,r*0.08,0,7);g.arc(r*0.3,-r*0.2,r*0.08,0,7);g.fill();g.fillStyle='#ff7f8f';g.beginPath();g.ellipse(0,r*0.48,r*0.1,r*0.14,0,0,7);g.fill();}
+    else{g.fillStyle=col;[-1,1].forEach(s=>{g.beginPath();g.moveTo(s*r*0.78,-r*0.2);g.lineTo(s*r*0.72,-r*0.98);g.lineTo(s*r*0.18,-r*0.62);g.closePath();g.fill();});g.fillStyle='#ffb6c1';[-1,1].forEach(s=>{g.beginPath();g.moveTo(s*r*0.66,-r*0.4);g.lineTo(s*r*0.64,-r*0.8);g.lineTo(s*r*0.36,-r*0.6);g.closePath();g.fill();});
+      g.fillStyle=col;g.beginPath();g.ellipse(0,0,r*0.82,r*0.72,0,0,7);g.fill();if(v%3===1){g.strokeStyle=dk;g.lineWidth=r*0.07;[-0.25,0,0.25].forEach(d=>{g.beginPath();g.moveTo(d*r,-r*0.68);g.lineTo(d*r,-r*0.4);g.stroke();});}
+      g.fillStyle='#7bc043';[-1,1].forEach(s=>{g.beginPath();g.ellipse(s*r*0.32,-r*0.12,r*0.13,r*0.1,0,0,7);g.fill();});g.fillStyle='#1c1c1c';[-1,1].forEach(s=>{g.beginPath();g.ellipse(s*r*0.32,-r*0.12,r*0.035,r*0.1,0,0,7);g.fill();});
+      g.fillStyle='#ff8fa3';g.beginPath();g.moveTo(-r*0.08,r*0.14);g.lineTo(r*0.08,r*0.14);g.lineTo(0,r*0.25);g.closePath();g.fill();g.strokeStyle=v%8===2?'#ddd':'#4a4a4a';g.lineWidth=Math.max(1,r*0.03);[-1,1].forEach(s=>[-0.08,0.06,0.2].forEach(d=>{g.beginPath();g.moveTo(s*r*0.2,r*0.3);g.lineTo(s*r*0.95,r*(0.3+d));g.stroke();}));}
+    g.restore();}
   function drawE(){const g=ec.getContext('2d'),w=1024,h=576;regs=[];g.textAlign='center';g.textBaseline='middle';
     if(!eOn){g.fillStyle='#0c0d0f';g.fillRect(0,0,w,h);g.fillStyle='#16181c';g.fillRect(60,60,w-120,h-120);et.needsUpdate=true;return;}
-    const m=MS[mi];g.fillStyle='#f4f7fb';g.fillRect(0,0,w,h);g.fillStyle='#16304a';g.fillRect(0,0,w,70);g.fillStyle='#f6c945';g.font='900 30px '+FONT;g.textAlign='left';g.fillText('블록 코딩 미션 '+(mi+1)+'/'+MS.length,28,36);g.fillStyle='#fff';g.font='700 28px '+FONT;g.fillText(m.t,330,36);
-    // 격자
-    const GX=30,GY=96,CS=80;g.fillStyle='#fff';rr(g,GX-8,GY-8,6*CS+16,4*CS+16,14);g.fill();for(let i=0;i<6;i++)for(let j=0;j<4;j++){g.fillStyle=(i+j)%2?'#eaf1f9':'#f6f9fd';g.fillRect(GX+i*CS,GY+j*CS,CS,CS);}
-    m.w.forEach(b=>{g.fillStyle='#9a6a4a';rr(g,GX+b[0]*CS+6,GY+b[1]*CS+6,CS-12,CS-12,8);g.fill();g.strokeStyle='#7a4f35';g.lineWidth=3;g.beginPath();g.moveTo(GX+b[0]*CS+6,GY+b[1]*CS+CS/2);g.lineTo(GX+b[0]*CS+CS-6,GY+b[1]*CS+CS/2);g.stroke();});
-    g.fillStyle='#f6c945';g.font='900 56px '+FONT;g.textAlign='center';g.fillText('★',GX+m.g[0]*CS+CS/2,GY+m.g[1]*CS+CS/2+3);
-    g.fillStyle='#c8f0cf';g.globalAlpha=0.7;g.fillRect(GX+m.s[0]*CS+3,GY+m.s[1]*CS+3,CS-6,CS-6);g.globalAlpha=1;
-    {const cx=GX+rob.x*CS+CS/2,cy=GY+rob.y*CS+CS/2;g.save();g.translate(cx,cy);g.rotate(rob.d*Math.PI/2);g.fillStyle='#ffffff';g.strokeStyle='#16304a';g.lineWidth=4;g.beginPath();g.arc(0,0,27,0,7);g.fill();g.stroke();g.fillStyle='#1f6fd6';g.beginPath();g.moveTo(22,0);g.lineTo(2,-14);g.lineTo(2,14);g.closePath();g.fill();g.fillStyle='#16304a';g.beginPath();g.arc(-8,-9,4,0,7);g.arc(-8,9,4,0,7);g.fill();g.restore();}
-    // 내 프로그램
-    const PX=540,PY=92;g.textAlign='left';g.fillStyle='#16304a';g.font='800 24px '+FONT;g.fillText('내 프로그램 ('+prog.length+'/12)',PX,PY+10);
-    for(let i=0;i<12;i++){const x=PX+(i%6)*77,y=PY+34+Math.floor(i/6)*70;if(i<prog.length){const b=BL[prog[i]];g.fillStyle=b[1];rr(g,x,y,70,60,12);g.fill();if(i===cur){g.strokeStyle='#e53935';g.lineWidth=6;rr(g,x,y,70,60,12);g.stroke();}g.fillStyle='#fff';g.font='900 38px '+FONT;g.textAlign='center';g.fillText(b[2],x+35,y+32);}else{g.strokeStyle='#c3cddb';g.lineWidth=2;g.setLineDash([6,6]);rr(g,x,y,70,60,12);g.stroke();g.setLineDash([]);}}
-    // 블록 고르기
-    g.textAlign='left';g.fillStyle='#16304a';g.font='800 24px '+FONT;g.fillText('블록을 눌러 넣기',PX,PY+196);
-    ['F','L','R'].forEach((k,i)=>{const b=BL[k],x=PX+i*155,y=PY+218,bw=147,bh=74;g.fillStyle=b[1];rr(g,x,y,bw,bh,14);g.fill();g.fillStyle='#fff';g.textAlign='center';g.font='900 32px '+FONT;g.fillText(b[2],x+26,y+38);g.font='800 16px '+FONT;g.fillText(b[0],x+93,y+38);regs.push([x,y,bw,bh,()=>{if(running)return;if(prog.length>=12){say('블록은 12개까지예요','#e53935');return;}prog.push(k);say('','#fff');tone(520+prog.length*30,0,0.06,'square',0.04);}]);});
-    // 단추
-    const btn=(x,y,bw,t,c,fn,tc)=>{g.fillStyle=c;rr(g,x,y,bw,60,14);g.fill();g.fillStyle=tc||'#fff';g.textAlign='center';g.font='800 23px '+FONT;g.fillText(t,x+bw/2,y+32);regs.push([x,y,bw,60,fn]);};
-    btn(PX,PY+312,147,'▶ 실행','#2e9e4f',runProg);btn(PX+155,PY+312,147,'하나 지우기','#5b6676',()=>{if(running)return;prog.pop();resetRob();say('','#fff');});btn(PX+310,PY+312,147,'모두 지우기','#5b6676',()=>{if(running)return;prog=[];resetRob();say('','#fff');});
-    btn(30,496,236,'다음 미션','#1f6fd6',()=>{if(running)return;mi=(mi+1)%MS.length;prog=[];resetRob();say('','#fff');});btn(276,496,236,'화면 끄기','#e9edf3',()=>{if(running)return;eOn=false;clearFocus();tone(330,0,0.1,'sine',0.05);},'#16304a');
-    g.fillStyle=msgC==='#fff'?'#f4f7fb':msgC;rr(g,PX,496,457,60,14);g.fill();g.fillStyle='#fff';g.font='800 24px '+FONT;g.textAlign='center';g.fillText(msg,PX+228,528);
-    if(!msg){g.fillStyle='#5b6676';g.font='700 21px '+FONT;g.fillText('블록을 넣고 실행을 눌러 보세요',PX+228,528);}
+    g.fillStyle='#f4f7fb';g.fillRect(0,0,w,h);g.fillStyle='#16304a';g.fillRect(0,0,w,70);g.fillStyle='#f6c945';g.font='900 30px '+FONT;g.textAlign='left';g.fillText('기계학습 체험',28,36);g.fillStyle='#fff';g.font='700 26px '+FONT;g.fillText('강아지와 고양이를 구별하는 AI 만들기',240,37);
+    const card=(x,y,cw,ch)=>{g.fillStyle='#fff';rr(g,x,y,cw,ch,16);g.fill();g.strokeStyle='#dbe3ee';g.lineWidth=2;rr(g,x,y,cw,ch,16);g.stroke();};
+    const btn=(x,y,bw,bh,t,c,fn,tc,fs)=>{g.fillStyle=c;rr(g,x,y,bw,bh,14);g.fill();g.fillStyle=tc||'#fff';g.textAlign='center';g.font='800 '+(fs||22)+'px '+FONT;g.fillText(t,x+bw/2,y+bh/2+1);regs.push([x,y,bw,bh,fn]);};
+    // 1. 사진 모으기
+    [['d','강아지',sD,'#1f6fd6',84],['c','고양이',sC,'#e8590c',288]].forEach(a=>{const y=a[4],arr=a[2];card(24,y,446,194);g.fillStyle=a[3];g.font='800 22px '+FONT;g.textAlign='left';g.fillText('① 사진 모으기 · '+a[1],42,y+26);g.fillStyle='#5b6676';g.font='700 19px '+FONT;g.textAlign='right';g.fillText(arr.length+'장',452,y+26);
+      for(let i=0;i<6;i++){const x=42+i*69,ty=y+48;g.fillStyle='#f0f4f9';rr(g,x,ty,62,62,10);g.fill();if(i<arr.length){pet(g,x+31,ty+33,29,a[0],arr[i]);const nA=sD.length+sC.length,gi=(a[0]==='d'?0:sD.length)+i;if(training&&Math.floor(tp*nA*2)%nA===gi){g.strokeStyle='#f6c945';g.lineWidth=5;rr(g,x,ty,62,62,10);g.stroke();}}else{g.strokeStyle='#c3cddb';g.lineWidth=2;g.setLineDash([5,5]);rr(g,x,ty,62,62,10);g.stroke();g.setLineDash([]);}}
+      btn(42,y+124,410,54,'＋ '+a[1]+' 사진 추가',a[3],()=>{if(training)return;if(arr.length>=6){say('사진은 6장까지 모을 수 있어요','#e53935');return;}arr.push(arr.length);tone(520+arr.length*40,0,0.06,'square',0.04);if(trained){trained=false;tp=0;test=null;pred=null;tsel=-1;say('사진이 바뀌었어요. 다시 학습시켜 주세요','#1f6fd6');}else say('','#fff');});});
+    g.fillStyle='#9aa4b1';g.font='900 20px '+FONT;g.textAlign='center';g.fillText('▶',478,283);g.fillText('▶',680,283);
+    // 2. 학습
+    card(486,84,186,398);g.fillStyle='#16304a';g.font='800 22px '+FONT;g.textAlign='center';g.fillText('② 학습시키기',579,110);
+    btn(500,140,158,84,training?'학습 중':trained?'학습 완료':'학습 시작',training?'#8d949e':trained?'#2e9e4f':'#16304a',train,null,24);
+    g.fillStyle='#e6ebf2';rr(g,500,246,158,18,9);g.fill();if(tp>0){g.fillStyle='#2e9e4f';rr(g,500,246,Math.max(18,158*tp),18,9);g.fill();}g.fillStyle='#5b6676';g.font='700 18px '+FONT;g.fillText(training?Math.round(tp*100)+'%':trained?'100%':'학습 전',579,286);
+    g.font='600 16px '+FONT;g.fillStyle='#7b8794';['사진을 보고','귀, 눈, 코 모양 같은','특징을 스스로 찾아','구별하는 법을','배웁니다'].forEach((t,i)=>g.fillText(t,579,330+i*24));
+    // 3. 테스트
+    card(688,84,312,398);g.fillStyle='#16304a';g.font='800 22px '+FONT;g.textAlign='center';g.fillText('③ 새 사진으로 테스트',844,110);g.fillStyle='#f0f4f9';rr(g,784,126,120,120,14);g.fill();
+    if(test)pet(g,844,190,52,test[0],test[1]);else{g.fillStyle='#9aa4b1';g.font='900 56px '+FONT;g.fillText('?',844,188);}
+    g.fillStyle='#5b6676';g.font='700 16px '+FONT;g.fillText('아래 사진을 눌러 AI에게 물어보세요',844,262);
+    TS.forEach((t,i)=>{const x=704+i*72,y=276;g.fillStyle=trained?'#fff':'#eef1f5';rr(g,x,y,62,62,10);g.fill();g.strokeStyle=i===tsel?'#7c4dff':'#c3cddb';g.lineWidth=i===tsel?5:2;rr(g,x,y,62,62,10);g.stroke();g.globalAlpha=trained?1:0.45;pet(g,x+31,y+33,27,t[0],t[1]);g.globalAlpha=1;regs.push([x,y,62,62,()=>testIt(i)]);});
+    g.font='800 20px '+FONT;if(pred){const d=pred[0]>=pred[1];g.fillStyle=d?'#1f6fd6':'#e8590c';g.fillText('AI의 답: '+(d?'강아지':'고양이'),844,362);}else{g.fillStyle='#9aa4b1';g.fillText('AI의 답: -',844,362);}
+    [['강아지','#1f6fd6',0],['고양이','#e8590c',1]].forEach((a,i)=>{const y=382+i*44;g.fillStyle='#16304a';g.font='800 19px '+FONT;g.textAlign='left';g.fillText(a[0],704,y+16);g.fillStyle='#e6ebf2';rr(g,774,y+2,160,28,8);g.fill();const p=pred?pred[a[2]]:0;if(p>0){g.fillStyle=a[1];rr(g,774,y+2,Math.max(12,160*p),28,8);g.fill();}g.fillStyle='#16304a';g.textAlign='right';g.font='800 19px '+FONT;g.fillText(pred?Math.round(p*100)+'%':'-',986,y+16);g.textAlign='center';});
+    btn(24,496,226,60,'처음부터 다시','#5b6676',()=>{if(training)return;sD=[];sC=[];trained=false;tp=0;test=null;pred=null;tsel=-1;say('','#fff');});btn(260,496,210,60,'화면 끄기','#e9edf3',()=>{if(training)return;eOn=false;clearFocus();tone(330,0,0.1,'sine',0.05);},'#16304a');
+    g.fillStyle=msgC==='#fff'?'#f4f7fb':msgC;rr(g,486,496,514,60,14);g.fill();g.fillStyle='#fff';g.font='800 22px '+FONT;g.textAlign='center';g.fillText(msg,743,528);
+    if(!msg){g.fillStyle='#5b6676';g.font='700 20px '+FONT;g.fillText(trained?'③에서 사진을 눌러 테스트해 보세요':sD.length>=3&&sC.length>=3?'②에서 학습 시작을 눌러 보세요':'①에서 사진을 각각 3장 이상 모아 보세요',743,528);}
     et.needsUpdate=true;}
   function say(t,c){msg=t;msgC=c;}
-  function runProg(){if(running)return;if(!prog.length){say('블록을 먼저 넣어 보세요','#e53935');return;}running=true;resetRob();say('실행 중...','#1f6fd6');const m=MS[mi];let k=0;
-    const fin=(ok,t)=>{running=false;cur=-1;say(t,ok?'#2e9e4f':'#e53935');if(ok){done('eboard');tone(784,0,0.1);tone(988,0.11,0.1);tone(1175,0.22,0.22);}else{tone(220,0,0.25,'sawtooth',0.05);setTimeout(()=>{if(!running){resetRob();drawE();}},1300);}drawE();};
-    const step=()=>{if(!eOn){running=false;return;}if(k>=prog.length){fin(rob.x===m.g[0]&&rob.y===m.g[1],rob.x===m.g[0]&&rob.y===m.g[1]?'미션 성공! 다음 미션에 도전해요':'별에 닿지 못했어요. 다시 해 볼까요?');return;}cur=k;const c=prog[k];
-      if(c==='L')rob.d=(rob.d+3)%4;else if(c==='R')rob.d=(rob.d+1)%4;else{const nx=rob.x+[1,0,-1,0][rob.d],ny=rob.y+[0,1,0,-1][rob.d];if(nx<0||nx>5||ny<0||ny>3||m.w.some(b=>b[0]===nx&&b[1]===ny)){drawE();fin(false,'쿵! 길이 막혔어요. 다시 해 볼까요?');return;}rob.x=nx;rob.y=ny;}
-      tone(c==='F'?600:480,0,0.05,'square',0.03);drawE();k++;setTimeout(step,430);};step();}
-  resetRob();drawE();
-  reg(scr,{id:'eboard',name:'86형 전자칠판',zone:'AI꿈터',desc:'손이나 펜으로 쓰는 큰 전자칠판입니다. 누르면 블록 코딩 미션이 나오고, 블록을 순서대로 넣어 로봇을 별까지 보냅니다.',act(h){
-    if(!eOn){eOn=true;prog=[];resetRob();say('','#fff');drawE();tone(660,0,0.08,'sine',0.05);tone(880,0.09,0.1,'sine',0.05);const hf=2*Math.atan(Math.tan(camera.fov*Math.PI/360)*camera.aspect),dd=Math.max(1.35,Math.min(3.2,1.02/Math.tan(hf/2)*1.06)),vy=scr.position.y;setFocus(new THREE.Vector3(0.82+dd,vy,3.35),new THREE.Vector3(0.82,vy,3.35),'화면의 블록을 눌러 로봇을 움직여 보세요');return;}
+  function train(){if(training)return;if(sD.length<3||sC.length<3){say('강아지와 고양이 사진을 각각 3장 이상 모아 주세요','#e53935');return;}training=true;trained=false;test=null;pred=null;tsel=-1;tp=0;say('사진의 특징을 배우는 중...','#1f6fd6');
+    const st=()=>{if(!eOn){training=false;tp=0;return;}tp+=0.05;tone(400+tp*500,0,0.04,'square',0.02);if(tp>=1){tp=1;training=false;trained=true;say('학습 완료! ③에서 사진을 눌러 테스트해 보세요','#2e9e4f');tone(784,0,0.1);tone(988,0.11,0.1);tone(1175,0.22,0.22);drawE();return;}drawE();setTimeout(st,110);};st();}
+  function testIt(i){if(training)return;if(!trained){say('먼저 ②에서 학습을 시켜 주세요','#e53935');return;}const t=TS[i],k=t[0];tsel=i;test=t;const me=k==='d'?sD.length:sC.length,ot=k==='d'?sC.length:sD.length;let p=Math.min(0.98,0.56+0.07*me+Math.random()*0.03);if(ot>=me*2)p-=0.14;let ok=true;if(t[1]>=100){if(sD.length<5){ok=false;p=0.36+Math.random()*0.04;}else p=0.74+0.04*(sD.length-5);}pred=k==='d'?[p,1-p]:[1-p,p];
+    if(!ok){say('틀렸어요! 강아지 사진을 5장 이상 모아 다시 학습해요','#e53935');tone(220,0,0.25,'sawtooth',0.05);}else{say((k==='d'?'강아지':'고양이')+'일 확률 '+Math.round(p*100)+'%'+(p<0.85?' · 사진을 더 모으면 더 정확해져요':' · 잘 구별했어요'),p<0.85?'#e8590c':'#2e9e4f');tone(660,0,0.07);tone(880,0.08,0.1);}done('eboard');}
+  drawE();
+  reg(scr,{id:'eboard',name:'86형 전자칠판',zone:'AI꿈터',desc:'손이나 펜으로 쓰는 큰 전자칠판입니다. 누르면 강아지와 고양이 사진을 모아 AI를 학습시키고, 새 사진으로 테스트해 볼 수 있습니다.',act(h){
+    if(!eOn){eOn=true;say('','#fff');drawE();tone(660,0,0.08,'sine',0.05);tone(880,0.09,0.1,'sine',0.05);const hf=2*Math.atan(Math.tan(camera.fov*Math.PI/360)*camera.aspect),dd=Math.max(1.35,Math.min(3.2,1.02/Math.tan(hf/2)*1.06)),vy=scr.position.y;setFocus(new THREE.Vector3(0.82+dd,vy,3.35),new THREE.Vector3(0.82,vy,3.35),'사진을 모으고 학습시킨 뒤 테스트해 보세요');return;}
     hideCard();if(!h)return;const u=(3.35-h.point.z)/1.9+0.5,v=0.5-(h.point.y-scr.position.y)/1.07;if(u<0||u>1||v<0||v>1)return;const px=u*1024,py=v*576;for(const r of regs){if(px>=r[0]&&px<=r[0]+r[2]&&py>=r[1]&&py<=r[1]+r[3]){r[4]();drawE();return;}}}});
   let up=false;const leg=cb(0.12,0.6,0.86,new THREE.MeshBasicMaterial({visible:false}),-0.03,0.45,0,eb);
   reg(leg,{id:'estand',name:'이동식 거치대',zone:'AI꿈터',mp:new THREE.Vector3(0.9,0.75,3.35),desc:'전자칠판을 싣고 옮기는 거치대입니다. 누르면 학년 눈높이에 맞게 화면 높이가 바뀝니다.',act(){up=!up;const a=scr.position.y,b=up?1.72:1.5;anim(0.8,k=>scr.position.y=a+(b-a)*ease(k));tone(200,0,0.5,'sawtooth',0.02);}});
@@ -1407,7 +1418,7 @@ const P={x:2.3,z:-2.3,yaw:Math.PI,pitch:-0.03,eye:1.45,sit:null,fast:false};
 const keys={};let joy={x:0,y:0};
 const TP=[['복도 입구',2.3,-2.3,Math.PI,'복도'],['전면 교수 공간',4.0,3.7,Math.PI/2,'AI꿈터'],['모둠 탐구존',6.2,3.8,-Math.PI/2,'AI꿈터'],['후면 전시 공간',10.8,3.9,-Math.PI/2,'AI꿈터'],['준비실',13.65,6.2,0,'준비실'],['야외 AI놀이터',9.5,10.2,Math.PI,'AI놀이터']];
 function teleport(i){const t=TP[i];P.x=t[1];P.z=t[2];P.yaw=t[3];P.pitch=-0.03;P.sit=null;clearFocus();closePanel();hideCard();toast(t[0]+'에 도착했어요');}
-const CRS=[['eboard','전자칠판 블록 코딩',[2.6,3.35,Math.PI/2]],['baduk','AI 바둑 로봇과 오목',[10.9,5.13,-Math.PI/2]],['dust','야외 날씨 데이터 전광판',[15.9,9.4,0]]];let crsI=0;const crsEl=document.createElement('div');crsEl.id='course';crsEl.className='ui';document.body.appendChild(crsEl);
+const CRS=[['eboard','전자칠판 기계학습 체험',[2.6,3.35,Math.PI/2]],['baduk','AI 바둑 로봇과 오목',[10.9,5.13,-Math.PI/2]],['dust','야외 날씨 데이터 전광판',[15.9,9.4,0]]];let crsI=0;const crsEl=document.createElement('div');crsEl.id='course';crsEl.className='ui';document.body.appendChild(crsEl);
 function crsDraw(){crsEl.style.display='none';return;crsEl.innerHTML='';if(crsI>=CRS.length){const b=document.createElement('b');b.textContent='추천 코스 완주! 이제 자유롭게 둘러보세요';crsEl.appendChild(b);setTimeout(()=>{crsEl.style.display='none';},5000);return;}const c=CRS[crsI];{const pr=document.createElement('i');pr.className='pr';for(let k=0;k<CRS.length;k++){const d=document.createElement('u');d.className=k<crsI?'d':(k===crsI?'c':'');pr.appendChild(d);}crsEl.appendChild(pr);}const s=document.createElement('span');s.innerHTML='추천 코스 <b>'+(crsI+1)+'/'+CRS.length+'</b> '+c[1];crsEl.appendChild(s);const g=document.createElement('button');g.textContent='가기';g.onclick=()=>{P.x=c[2][0];P.z=c[2][1];P.yaw=c[2][2];P.pitch=-0.03;P.sit=null;clearFocus();closePanel();hideCard();if(welcome)welcome=false;toast(c[1]+': 파란 점을 눌러 보세요');};crsEl.appendChild(g);const x=document.createElement('button');x.className='x';x.textContent='✕';x.setAttribute('aria-label','추천 코스 닫기');x.onclick=()=>{crsEl.style.display='none';};crsEl.appendChild(x);}
 function crsDone(id){}
 function zoneOf(x,z){if(z<-0.1)return'복도';if(z<CZ+0.1)return x<CX+0.1?'AI꿈터':'준비실';return'AI놀이터';}
