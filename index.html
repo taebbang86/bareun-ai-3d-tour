@@ -395,10 +395,10 @@ const fold={t:0,target:0,panels:[]};
   const hit=bx(4.6,11.88-w,0,h,CZ+0.06,CZ+0.14,new THREE.MeshBasicMaterial({visible:false}));
   const fdef=reg(hit,{id:'fold',name:'폴딩도어',zone:'AI꿈터',mp:new THREE.Vector3(8.2,1.5,CZ),desc:'접으면 교실과 야외 AI놀이터가 하나로 이어지는 문입니다. 누르면 열리고, 다시 누르면 닫힙니다.',act(){fold.target=fold.target?0:1;tone(300,0,0.25,'triangle',0.05);}});
   fold.panels.forEach((g,i)=>{if(i)g.userData.it=fdef;});col(4.6,11.88-w,CZ,CZ+0.2,()=>fold.t<0.75);col(11.88-w-0.75,11.88-w,CZ,CZ+0.9,()=>fold.t>0.5);
-  // 맨 끝 한 짝은 미닫이 유리문
+  // 맨 끝 한 짝은 AI놀이터 쪽으로 여닫는 유리문
   const sd={o:0,hold:0,g:fold.panels[0]};sd.g.position.z=CZ+0.045;col(11.88-w,11.88,CZ,CZ+0.2,()=>sd.o<0.6);
-  sd.g.userData.it={id:'sdoor',name:'미닫이 유리문',zone:'AI꿈터',obj:sd.g,mp:new THREE.Vector3(11.88-w/2,1.5,CZ),desc:'폴딩도어를 접지 않고도 AI놀이터로 드나드는 유리문입니다. 가까이 가면 열립니다.',act(){sd.hold=3;beep();}};items.push(sd.g.userData.it);
-  ups.push(dt=>{if(sd.hold>0)sd.hold-=dt;const near=Math.hypot(P.x-(11.88-w/2),P.z-(CZ+0.1))<1.6;const tg=(near||sd.hold>0)?1:0;const b4=sd.o;sd.o+=Math.sign(tg-sd.o)*Math.min(Math.abs(tg-sd.o),dt*1.8);if(b4===0&&sd.o>0)tone(520,0,0.12,'sine',0.04);sd.g.position.x=11.88-ease(sd.o)*(w-0.06);});
+  sd.g.userData.it={id:'sdoor',name:'AI놀이터 유리문',zone:'AI꿈터',obj:sd.g,mp:new THREE.Vector3(11.88-w/2,1.5,CZ),desc:'폴딩도어를 접지 않고도 드나드는 유리문입니다. 가까이 가면 AI놀이터 쪽으로 밀려 열립니다.',act(){sd.hold=3;beep();}};items.push(sd.g.userData.it);
+  ups.push(dt=>{if(sd.hold>0)sd.hold-=dt;const near=Math.hypot(P.x-(11.88-w/2),P.z-(CZ+0.1))<1.6;const tg=(near||sd.hold>0)?1:0;const b4=sd.o;sd.o+=Math.sign(tg-sd.o)*Math.min(Math.abs(tg-sd.o),dt*1.8);if(b4===0&&sd.o>0){tone(240,0,0.06,'square',0.03);tone(180,0.07,0.08,'triangle',0.03);}sd.g.rotation.y=ease(sd.o)*1.48;});
   ups.push(dt=>{hit.userData.pass=fold.t>0.5;fold.t+=Math.sign(fold.target-fold.t)*Math.min(Math.abs(fold.target-fold.t),dt*0.55);const th=ease(fold.t)*1.48,c=Math.cos(th),s=Math.sin(th);
     fold.panels.forEach((g,i)=>{if(!i)return;const j=i-1;g.position.x=11.88-w-j*w*c;g.position.z=CZ+0.1+(j%2?w*s:0);g.rotation.y=j%2?-th:th;});});
 })();
@@ -1389,6 +1389,12 @@ function drawMap(){const s=9.6,ox=22,oz=34;const X=x=>229-(ox+(x+2)*s*0.92),Z=z=
   mg.fillStyle='#39445a';mg.font='700 10px '+FONT;mg.textAlign='center';mg.textBaseline='middle';mg.fillText('복도',X(8.5),Z(-1.7));mg.fillText('AI꿈터',X(10.6),Z(0.9));mg.fillText('준비실',X(14.6),Z(3.6));mg.fillStyle='#fff';mg.fillText('AI놀이터',X(11.6),Z(10.2));mg.textAlign='left';mg.textBaseline='alphabetic';
   const px=X(P.x),pz=Z(P.z);mg.fillStyle='#1f6fd6';{const yw=P.yaw+Math.PI;mg.beginPath();mg.moveTo(px-Math.sin(yw)*9,pz-Math.cos(yw)*9);mg.lineTo(px+Math.cos(yw)*5+Math.sin(yw)*4,pz-Math.sin(yw)*5+Math.cos(yw)*4);mg.lineTo(px-Math.cos(yw)*5+Math.sin(yw)*4,pz+Math.sin(yw)*5+Math.cos(yw)*4);}mg.closePath();mg.fill();mg.strokeStyle='#fff';mg.lineWidth=1.2;mg.stroke();}
 
+// 미니맵을 누르면 그 장소로 이동
+mapC.style.pointerEvents='auto';mapC.style.cursor='pointer';mapC.style.touchAction='none';mapC.title='장소를 누르면 바로 이동합니다';
+mapC.addEventListener('pointerdown',e=>{e.stopPropagation();e.preventDefault();if(intro)return;const r=mapC.getBoundingClientRect(),cx=(e.clientX-r.left)*210/r.width,cz=(e.clientY-r.top)*170/r.height,k=9.6*0.92,x=(229-cx-22)/k-2,z=(161-cz-34)/k;let i=-1;
+  if(z<-0.1&&z>-3.4)i=0;else if(z>=-0.1&&z<=CZ+0.1){if(x>=PX0&&x<=PX1+0.2)i=4;else if(x>=-0.2&&x<PX0)i=x<5?1:x<8.6?2:3;}else if(z>CZ+0.1&&z<14&&x>4&&x<19.2)i=5;
+  if(i<0)return;teleport(i);tone(660,0,0.06);tone(880,0.07,0.08);});
+['pointerup','click','touchstart','mousedown'].forEach(ev=>mapC.addEventListener(ev,e=>e.stopPropagation()));
 /* ---------- 시작 ---------- */
 buildMarkers();total=chkItems().length;updCnt();
 $('enter').onclick=()=>{if(!intro)return;ensureAudio();fold.target=0;fold.t=0;setIntro(false);crsEl.style.display='flex';crsDraw();camera.position.set(P.x,P.eye,P.z);tone(523,0,0.15,'triangle',0.08);tone(784,0.15,0.25,'triangle',0.08);showCard('AI꿈터에 오신 것을 환영합니다','앞에 보이는 유리 자동문으로 들어가 보세요. 파란 점이 있는 기구를 누르면 설명이 나오고 직접 작동해 볼 수 있습니다.');welcome=true;};
