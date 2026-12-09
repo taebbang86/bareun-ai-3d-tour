@@ -1053,7 +1053,6 @@ const TABLES=[];
   reg(cb(0.5,0.3,0.02,new THREE.MeshBasicMaterial({visible:false}),0.4,1.75,0.52,E[4]),{id:'cab',name:'교구 진열장',zone:'준비실',desc:'유리문 너머로 교구가 보이는 진열장입니다. 유리문이나 상자를 누르면 설명이 나옵니다.',act(){E[4].userData.toggle();}});
   // 준비 테이블과 의자
   bx(14.15,15.05,0.69,0.72,1.9,5.5,mMaple);[[14.2,1.95],[15.0,1.95],[14.2,5.45],[15.0,5.45],[14.2,3.7],[15.0,3.7]].forEach(p=>cb(0.06,0.69,0.06,mWhite,p[0],0.345,p[1]));col(14.1,15.1,1.85,5.55);
-  [[14.0,2.6,Math.PI/2],[15.2,2.4,-Math.PI/2],[14.0,3.5,Math.PI/2]].forEach(c=>{const g=grp(c[0],0,c[1]);g.rotation.y=c[2];cb(0.4,0.035,0.4,mChair,0,0.43,0,g);cb(0.38,0.3,0.03,mChair,0,0.66,0.2,g);[[-0.17,-0.17],[0.17,-0.17],[-0.17,0.19],[0.17,0.19]].forEach(p=>cb(0.025,0.43,0.025,mWhite,p[0],0.215,p[1],g));});
   // 교구 현황 전시대: 준비 테이블 위 이름표 12장
   (function(){
     const D={
@@ -1097,10 +1096,23 @@ const KIMG=window.__KIMG={omon:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABA
     ['W','E'].forEach(d=>{[0.25,0.75].forEach(f=>lab('AI꿈터 교구 현황 · 12종',1.3,0.075,d,X+(d==='W'?-0.007:0.007),TY,z0+(z1-z0)*f,{bg:'#16304a',color:'#f6c945',r:0.1,fs:0.6}));});
     reg(cb(0.02,0.1,0.6,new THREE.MeshBasicMaterial({visible:false}),X,TY,(z0+z1)/2),{id:'kitboard',name:'교구 현황 전시대',zone:'준비실',mp:new THREE.Vector3(X,TY+0.14,(z0+z1)/2),desc:'교구 12종의 수량과 대상 학년을 보여 주는 이름표입니다. 누르면 실물 사진과 설명이 나옵니다.'});
   })();
-  // 북쪽 벽: 스위치, 빗자루, 손수레 / 천장
+  // 북쪽 벽: 스위치, 빗자루, 이동식 카트 / 천장
   bx(14.35,14.47,1.14,1.27,0,0.015,mWhite);bx(14.52,14.64,1.14,1.27,0,0.015,lam(0xe9e9e4));bx(14.7,14.82,1.14,1.27,0,0.015,lam(0xe9e9e4));
-  [14.55,14.85].forEach(x=>{cyl(0.012,0.85,mSteel,x,0.5,0.1);cb(0.2,0.1,0.04,mBlack,x,0.09,0.12);cb(0.22,0.02,0.2,lam(0xe9e9e4),x,0.012,0.18);});
-  cb(0.5,0.05,0.72,mBlack,15.5,0.16,0.42);cb(0.44,0.6,0.03,mSteel,15.5,0.5,0.1);[[15.3,0.14],[15.7,0.14],[15.3,0.7],[15.7,0.7]].forEach(p=>cyl(0.05,0.04,lam(0xe9e9e4),p[0],0.06,p[1]).rotation.z=Math.PI/2);
+  // 빗자루·쓰레받이 세트 1개
+  {let first=null;[14.75].forEach((x,si)=>{const g=grp(x,0,0.1);const sil=lam(0xaab5be),blu=lam(0x1f6fd6),nav=lam(0x16304a),tan=lam(0xc89d63);
+    cb(0.05,0.03,0.03,mSteel,-0.07,1.0,-0.085,g);
+    const bm=grp(-0.07,1.06,0,g);cyl(0.011,0.92,sil,0,-0.46,0,bm,10);cyl(0.015,0.12,blu,0,-0.06,0,bm,10);cb(0.21,0.045,0.045,blu,0,-0.93,0,bm);for(let k=0;k<5;k++){const b=cb(0.038,0.12,0.036,tan,(k-2)*0.043,-1.0,0,bm);b.rotation.z=(k-2)*-0.07;}cb(0.2,0.008,0.04,lam(0xa9834f),0,-0.975,0,bm);
+    const dp=grp(0.1,0,0.06,g);cb(0.2,0.008,0.17,nav,0,0.004,0,dp);cb(0.2,0.085,0.008,nav,0,0.042,-0.085,dp);[-0.1,0.1].forEach(sx=>{const w=cb(0.008,0.07,0.17,nav,sx,0.035,0,dp);});cb(0.2,0.012,0.012,lam(0x1f3f61),0,0.006,0.085,dp);cyl(0.01,0.62,blu,0,0.39,-0.085,dp,10);cyl(0.014,0.1,nav,0,0.68,-0.085,dp,10);
+    let busy=false;const hit=cb(0.42,1.1,0.26,new THREE.MeshBasicMaterial({visible:false}),0.02,0.55,0.03,g);
+    const def={id:'broom',name:'빗자루·쓰레받이 세트',zone:'준비실',mp:new THREE.Vector3(x,0.75,0.22),desc:'먼지를 쓸어 담는 빗자루와 쓰레받이입니다. 누르면 빗자루가 쓰레받이 쪽으로 쓱 쓸어 줍니다.',act(){if(busy)return;busy=true;for(let i=0;i<2;i++)tone(900-i*200,i*0.35,0.2,'sawtooth',0.012);anim(1.0,k=>{const s=Math.sin(k*Math.PI*2);bm.rotation.z=-0.22*Math.max(0,s)+0.12*Math.max(0,-s);bm.position.z=0.07*Math.sin(k*Math.PI);},()=>{bm.rotation.z=0;bm.position.z=0;busy=false;});}};
+    if(!first){first=def;reg(hit,def);}else{def.nomark=true;def.obj=hit;hit.userData.it=def;}});}
+  // 이동식 카트
+  {const g=grp(15.52,0,0.5);g.rotation.y=0.22;const nav=lam(0x16304a),sil=lam(0xaab5be),blu=lam(0x1f6fd6),yel=lam(0xf6c945),wh=lam(0x404a54);
+    cb(0.5,0.045,0.74,nav,0,0.165,0,g);cb(0.44,0.006,0.68,lam(0x24415f),0,0.19,0,g);for(let i=0;i<6;i++)cb(0.4,0.004,0.012,lam(0x16304a),0,0.194,-0.28+i*0.11,g);
+    cb(0.51,0.02,0.02,yel,0,0.165,0.372,g);cb(0.51,0.02,0.02,yel,0,0.165,-0.372,g);cb(0.02,0.02,0.74,yel,-0.252,0.165,0,g);cb(0.02,0.02,0.74,yel,0.252,0.165,0,g);
+    [-0.2,0.2].forEach(sx=>{cyl(0.015,0.72,sil,sx,0.545,-0.33,g,10);});cb(0.4,0.02,0.02,sil,0,0.55,-0.33,g);const hb=cyl(0.018,0.46,blu,0,0.9,-0.33,g,12);hb.rotation.z=Math.PI/2;
+    const wheels=[];[[-0.2,-0.28],[0.2,-0.28],[-0.2,0.28],[0.2,0.28]].forEach(p=>{cb(0.05,0.06,0.05,sil,p[0],0.115,p[1],g);const w=cyl(0.055,0.036,wh,p[0],0.055,p[1],g,16);w.rotation.z=Math.PI/2;const hub=cyl(0.02,0.04,sil,p[0],0.055,p[1],g,10);hub.rotation.z=Math.PI/2;wheels.push(w);});
+    let busy=false;reg(g,{id:'pcart',name:'이동식 카트',zone:'준비실',mp:new THREE.Vector3(15.5,0.98,0.2),desc:'상자나 교구를 실어 나르는 이동식 카트입니다. 누르면 바퀴가 구르며 앞으로 나왔다가 제자리로 돌아갑니다.',act(){if(busy)return;busy=true;const z0=g.position.z,x0=g.position.x;for(let i=0;i<6;i++)tone(120+(i%2)*25,i*0.25,0.2,'triangle',0.02);anim(1.6,k=>{const d=Math.sin(k*Math.PI)*0.55;g.position.z=z0+d*Math.cos(0.22);g.position.x=x0+d*Math.sin(0.22);wheels.forEach(w=>w.rotation.x=d*18);},()=>{g.position.z=z0;g.position.x=x0;busy=false;});}});}
   cb(0.86,0.03,0.86,mWhite,14.6,2.585,2.0);cb(0.5,0.02,0.5,lam(0x8d9399),14.6,2.575,2.0);[3.6,5.6].forEach(z=>cb(1.2,0.02,0.3,bas(0xffffff),14.6,2.59,z));
   // 남쪽 창
   bx(13.3,15.1,1.0,1.04,CZ-0.06,CZ+0.2,lam(0xbdbdb6));const pw=new THREE.Mesh(new THREE.PlaneGeometry(1.8,1.16),mGlassK);pw.position.set(14.2,1.62,CZ+0.1);scene.add(pw);pass(pw);[13.3,14.2,15.1].forEach(x=>bx(x-0.025,x+0.025,1.04,2.2,CZ+0.07,CZ+0.13,mWhite));bx(13.3,15.1,1.6,1.64,CZ+0.07,CZ+0.13,mWhite);
