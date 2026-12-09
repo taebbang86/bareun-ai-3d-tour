@@ -1267,7 +1267,7 @@ const KIMG=window.__KIMG={omon:'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABA
   // 노란 그늘막 2개(동쪽 화단에 기둥, 데크 위로 펼침)
   bx(18.9,20.3,0,0.14,7.5,13.7,lam(0x6b5a48));for(let z=7.8;z<13.6;z+=0.55){const b=new THREE.Mesh(new THREE.SphereGeometry(rnd(0.24,0.34),7,6),lam(pick([0x8a7a4a,0x9c8a52,0x6f8a4a])));b.position.set(19.75+rnd(-0.08,0.08),0.36,z);b.scale.y=0.8;scene.add(b);}
   {const fn2=lam(0x5a4a42);for(let z=7.6;z<13.8;z+=1.5)cb(0.07,0.75,0.07,fn2,20.25,0.375,z);[0.4,0.68].forEach(y=>bx(20.22,20.28,y,y+0.05,7.5,13.8,fn2));}
-  [[19.3,8.7,Math.PI,1.9],[19.3,13.0,Math.PI*1.25,2.1]].forEach((S,si)=>{const g=grp(S[0],0,S[1]);g.rotation.y=-S[2]+Math.PI;const dk=lam(0x2b2523),yl=new THREE.MeshLambertMaterial({color:0xf6bd16,side:THREE.DoubleSide}),yl2=new THREE.MeshLambertMaterial({color:0xe9ac0c,side:THREE.DoubleSide});const D=S[3],R=1.75,CH=0.5,HY=3.3;
+  [[19.3,9.05,Math.PI,1.75],[19.3,13.2,Math.PI*1.25,2.0]].forEach((S,si)=>{const g=grp(S[0],0,S[1]);g.rotation.y=-S[2]+Math.PI;const dk=lam(0x2b2523),yl=new THREE.MeshLambertMaterial({color:0xf6bd16,side:THREE.DoubleSide}),yl2=new THREE.MeshLambertMaterial({color:0xe9ac0c,side:THREE.DoubleSide});const D=S[3],R=1.3,CH=0.42,HY=3.3;
     cyl(0.085,0.5,dk,0,0.25,0,g,14);cyl(0.055,3.0,dk,0,1.5,0,g,12);
     const seg=(x0,y0,x1,y1,r)=>{const L=Math.hypot(x1-x0,y1-y0),m=cyl(r,L,dk,(x0+x1)/2,(y0+y1)/2,0,g,10);m.rotation.z=Math.atan2(y1-y0,x1-x0)-Math.PI/2;return m;};
     seg(0,3.0,-0.3,3.32,0.05);seg(-0.3,3.32,-0.75,3.46,0.048);seg(-0.75,3.46,-D,3.46,0.045);seg(-D,3.46,-D,HY,0.03);seg(0,2.2,-0.6,3.42,0.03);cyl(0.11,0.05,dk,-D,HY+0.02,0,g,16);
