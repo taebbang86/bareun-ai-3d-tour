@@ -389,6 +389,8 @@ bx(CX-0.03,CX,0,2.2,5.6,5.69,mOak);bx(CX-0.03,CX,0,2.2,6.79,6.9,mOak);bx(CX-0.03
 ups.push(dt=>{doors.forEach(d=>{const near=Math.hypot(P.x-d.cx,P.z-d.cz)<(d.type==='slide'?1.75:1.9);if(d.hold>0)d.hold-=dt;const tg=(near||d.hold>0)?1:0;const before=d.o;d.o+=Math.sign(tg-d.o)*Math.min(Math.abs(tg-d.o),dt*1.8);
   if(before===0&&d.o>0&&d.type==='slide'){tone(520,0,0.12,'sine',0.04);}
   if(d.type==='slide')d.g.position.x=d.cx-ease(d.o)*(d.w-0.04);else d.g.children[0].rotation.y=d.dirSign*ease(d.o)*1.5*(d.axis==='z'?1:1);});});
+// 문턱과 바닥 틈 메우기(틈으로 하늘이 비치지 않게)
+bx(-0.3,CX+0.3,-0.06,0.003,CZ-0.06,CZ+0.3,lam(0xb9bdc2));bx(4.6,11.88,0.003,0.012,CZ+0.05,CZ+0.15,lam(0x9aa0a6));{const gnd=new THREE.Mesh(new THREE.PlaneGeometry(90,80),lam(0x7d7772));gnd.rotation.x=-Math.PI/2;gnd.position.set(12,-0.05,8);gnd.userData.pass=true;scene.add(gnd);}
 // 폴딩도어 11짝
 const fold={t:0,target:0,panels:[]};
 (function(){const n=11,w=(11.88-4.6)/n,h=2.4;const fr=lam(0xf2f3f1);
